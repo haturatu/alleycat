@@ -63,6 +63,7 @@ const DEFAULT_SETTINGS: Data = {
   welcome_text: "Welcome to your blog",
   home_top_image: "/default-hero.svg",
   home_top_image_alt: "Default hero image",
+  head_html: "",
   footer_html: "",
   theme: "ember",
   site_url: "",
@@ -507,6 +508,13 @@ async function recordsApi(request: Request, env: Env, collection: string, id: st
     if (id && !existing) return apiError(404, "The requested resource wasn't found.");
     const recordId = id || randomId();
     const existingData = existing ? JSON.parse(existing.data) as Data : {};
+    if (collection === "settings" && Object.hasOwn(parsed.data, "head_html")) {
+      const headHtml = parsed.data.head_html;
+      if (typeof headHtml !== "string") return apiError(400, "Head HTML must be a string.");
+      if (actor.role !== "admin" && headHtml !== (existingData.head_html ?? "")) {
+        return apiError(403, "Only administrators can change Head HTML.");
+      }
+    }
     const next = { ...existingData, ...parsed.data };
     const uniqueError = await ensureUnique(env, collection, next, id);
     if (uniqueError) return uniqueError;
@@ -694,7 +702,9 @@ function layout(config: Data, title: string, body: string, pages: Data[], reques
   const menu = pages.filter(isPublished).sort((a, b) => Number(a.menuOrder || 0) - Number(b.menuOrder || 0))
     .filter((page) => page.menuVisible === true)
     .map((page) => `<a href="${escapeHtml(page.url)}">${escapeHtml(page.menuTitle || page.title)}</a>`).join("");
-  const html = `<!doctype html><html lang="${escapeHtml(config.site_language || "ja")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title === siteName ? title : `${title} | ${siteName}`)}</title><meta name="description" content="${escapeHtml(config.description)}"><link rel="canonical" href="${escapeHtml(canonical)}"><link rel="stylesheet" href="/themes/${theme}/styles.css"><link rel="stylesheet" href="/styles.css"><script src="/site.js" defer></script></head><body><header><nav><a href="/">${escapeHtml(siteName)}</a><a href="/archive/">Archive</a>${menu}</nav></header><main>${sanitizeHtml(body)}</main><footer>${sanitizeHtml(config.footer_html)}</footer></body></html>`;
+  // Head HTML is administrator-authored markup.
+  const headHtml = typeof config.head_html === "string" ? config.head_html.trim() : "";
+  const html = `<!doctype html><html lang="${escapeHtml(config.site_language || "ja")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title === siteName ? title : `${title} | ${siteName}`)}</title><meta name="description" content="${escapeHtml(config.description)}"><link rel="canonical" href="${escapeHtml(canonical)}"><link rel="stylesheet" href="/themes/${theme}/styles.css"><link rel="stylesheet" href="/styles.css"><script src="/site.js" defer></script>${headHtml}</head><body><header><nav><a href="/">${escapeHtml(siteName)}</a><a href="/archive/">Archive</a>${menu}</nav></header><main>${sanitizeHtml(body)}</main><footer>${sanitizeHtml(config.footer_html)}</footer></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60", "content-security-policy": CONTENT_SECURITY_POLICY, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "permissions-policy": "camera=(), microphone=(), geolocation=()" } });
 }
 
