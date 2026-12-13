@@ -82,6 +82,28 @@ func TestRenderHeadRespectsFeatureFlags(t *testing.T) {
 	}
 }
 
+func TestRenderHeadIncludesCustomHTMLAfterPageMetadata(t *testing.T) {
+	t.Parallel()
+
+	settings := SettingsRecord{
+		HeadHTML: `<meta name="site-verification" content="abc">
+<link rel="stylesheet" href="/custom.css?theme=light&amp;lang=en">`,
+	}
+	canonical := `<link rel="canonical" href="https://example.com/post/">`
+	html := renderHeadWithExtras("Post", settings, canonical)
+	if !strings.Contains(html, canonical+"\n    "+settings.HeadHTML+"\n  </head>") {
+		t.Fatal("custom HTML should appear unescaped after page metadata and before the closing head tag")
+	}
+	if strings.Count(html, settings.HeadHTML) != 1 {
+		t.Fatal("custom HTML should appear exactly once")
+	}
+
+	settings.HeadHTML = " \t\n"
+	if got, want := renderHeadWithExtras("Post", settings, canonical), renderHeadWithExtras("Post", SettingsRecord{}, canonical); got != want {
+		t.Fatal("blank custom HTML should leave the generated head unchanged")
+	}
+}
+
 func TestSanitizeBodyHTMLRemovesActiveContent(t *testing.T) {
 	clean := sanitizeBodyHTML(`<p>safe</p><img src="https://cdn.example/image.png" onerror="alert(1)"><script>alert(1)</script><a href="javascript:alert(1)">link</a>`)
 	if !strings.Contains(clean, `<p>safe</p>`) || !strings.Contains(clean, `src="https://cdn.example/image.png"`) {

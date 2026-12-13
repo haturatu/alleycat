@@ -18,6 +18,7 @@ func Run() {
 	registerBackupImportCommand(app)
 	registerMediaChecksumBackfillCommand(app)
 	registerMediaOptimizationHooks(app)
+	registerHeadHTMLPermissions(app)
 	registerStaticRegenHooks(app)
 
 	app.OnBootstrap().BindFunc(func(e *core.BootstrapEvent) error {

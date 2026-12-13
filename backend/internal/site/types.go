@@ -89,6 +89,7 @@ type SettingsRecord struct {
 	WelcomeText              string `json:"welcome_text"`
 	HomeTopImage             string `json:"home_top_image"`
 	HomeTopImageAlt          string `json:"home_top_image_alt"`
+	HeadHTML                 string `json:"head_html"`
 	FooterHTML               string `json:"footer_html"`
 	Theme                    string `json:"theme"`
 	SiteURL                  string `json:"site_url"`
