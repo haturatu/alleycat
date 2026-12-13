@@ -21,6 +21,7 @@ import {
   TabList,
   TabPanel,
   Tabs,
+  Text,
   TextArea,
   TextField,
 } from "react-aria-components";
@@ -132,6 +133,9 @@ export function AdminTextField({
 
 type AdminTextAreaFieldProps = {
   label: ReactNode;
+  name?: string;
+  description?: ReactNode;
+  spellCheck?: boolean;
   value: string;
   onChange: (value: string) => void;
   className?: string;
@@ -142,6 +146,9 @@ type AdminTextAreaFieldProps = {
 
 export function AdminTextAreaField({
   label,
+  name,
+  description,
+  spellCheck,
   value,
   onChange,
   className,
@@ -150,9 +157,11 @@ export function AdminTextAreaField({
   disabled,
 }: AdminTextAreaFieldProps) {
   return (
-    <TextField className={className} isDisabled={disabled}>
+    <TextField className={className} isDisabled={disabled} name={name}>
       <Label>{label}</Label>
+      {description && <Text className="admin-note" slot="description">{description}</Text>}
       <TextArea
+        spellCheck={spellCheck}
         className="admin-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
