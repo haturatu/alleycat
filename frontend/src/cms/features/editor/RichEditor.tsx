@@ -1,8 +1,9 @@
 import { EditorContent, useEditor } from "@tiptap/react";
+import Link from "@tiptap/extension-link";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
-import Link from "@tiptap/extension-link";
-import { mergeAttributes } from "@tiptap/core";
+
+import { type Editor, mergeAttributes } from "@tiptap/core";
 import { useEffect, useRef } from "react";
 import { pb } from "@cms/lib/pb";
 import { uploadImageAndGetURL } from "@cms/features/editor/mediaUpload";
@@ -109,9 +110,19 @@ export default function RichEditor({
       alert("Failed to upload image.");
     }
   };
+  const composing = useRef(false);
+  const compositionStartHtml = useRef("");
+  const publish = (editor: Editor) => {
+    if (editor.isDestroyed || composing.current) return;
+    const html = editor.getHTML();
+    if (html === lastValueRef.current) return;
+    lastValueRef.current = html;
+    onChange(html);
+  };
+
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: false }),
       LinkedImage.configure({
         inline: false,
         allowBase64: false,
@@ -125,13 +136,26 @@ export default function RichEditor({
     ],
     content: value,
     onUpdate: ({ editor }) => {
-      const html = editor.getHTML();
-      if (html !== lastValueRef.current) {
-        lastValueRef.current = html;
-        onChange(html);
-      }
+      ++rewriteSeqRef.current;
+      publish(editor);
     },
     editorProps: {
+      handleDOMEvents: {
+        compositionstart: () => {
+          compositionStartHtml.current = editor?.getHTML() ?? "";
+          composing.current = true;
+          ++rewriteSeqRef.current;
+          return false;
+        },
+        compositionend: () => {
+          composing.current = false;
+          // Let ProseMirror process the final DOM mutation before reading HTML.
+          queueMicrotask(() => {
+            if (editor && !editor.isDestroyed && editor.getHTML() !== compositionStartHtml.current) publish(editor);
+          });
+          return false;
+        },
+      },
       handlePaste: (_view, event) => {
         const items = Array.from(event.clipboardData?.items || []);
         const files = items
@@ -159,6 +183,25 @@ export default function RichEditor({
       },
     },
   });
+
+
+
+  useEffect(() => {
+    if (!editor) return;
+    const hasFocus = editor.view?.hasFocus?.() ?? false;
+    if (value !== lastValueRef.current && !hasFocus) {
+      const seq = ++rewriteSeqRef.current;
+      editor.commands.setContent(value || "<p></p>", { emitUpdate: false });
+      lastValueRef.current = value;
+      if (!value.includes("/api/files/")) return;
+      (async () => {
+        const rewritten = await rewriteMediaUrls(value || "<p></p>");
+        if (seq !== rewriteSeqRef.current || editor.isDestroyed || editor.view.hasFocus() || rewritten === value) return;
+        editor.commands.setContent(rewritten || "<p></p>", { emitUpdate: false });
+        lastValueRef.current = rewritten;
+      })();
+    }
+  }, [editor, value]);
 
   if (!editor) return null;
 
@@ -193,19 +236,6 @@ export default function RichEditor({
     editor.chain().focus().extendMarkRange("link").setLink({ href: normalized }).run();
   };
 
-  useEffect(() => {
-    if (!editor) return;
-    const hasFocus = editor.view?.hasFocus?.() ?? false;
-    if (value !== lastValueRef.current && !hasFocus) {
-      const seq = ++rewriteSeqRef.current;
-      (async () => {
-        const rewritten = await rewriteMediaUrls(value || "<p></p>");
-        if (seq !== rewriteSeqRef.current) return;
-        editor.commands.setContent(rewritten || "<p></p>", { emitUpdate: false });
-        lastValueRef.current = rewritten;
-      })();
-    }
-  }, [editor, value]);
   return (
     <div className="editor">
       <div aria-label="Rich text formatting" className="editor-toolbar" role="toolbar">
