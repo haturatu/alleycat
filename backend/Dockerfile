@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM golang:1.27.3-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /app
 COPY go.mod .
 COPY go.sum .
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     go build -o /pb/pocketbase ./cmd/pocketbase
 
-FROM alpine:3.24
+FROM alpine:3.25
 WORKDIR /pb
 ARG ALPINE_MIRROR=https://mirrors.xtom.jp/alpine
 RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \

@@ -342,6 +342,7 @@ func ensureCollections(app core.App) error {
 		addFieldIfMissing(c, &core.BoolField{Name: "show_archive_search"})
 		addFieldIfMissing(c, &core.TextField{Name: "home_top_image"})
 		addFieldIfMissing(c, &core.TextField{Name: "home_top_image_alt"})
+		addFieldIfMissing(c, &core.TextField{Name: "head_html"})
 		addFieldIfMissing(c, &core.TextField{Name: "footer_html"})
 		addFieldIfMissing(c, &core.TextField{Name: "theme", Max: 40})
 		addFieldIfMissing(c, &core.TextField{Name: "site_url"})

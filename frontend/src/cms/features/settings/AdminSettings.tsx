@@ -35,6 +35,7 @@ const defaults = {
   welcome_text: "Welcome to your blog",
   home_top_image: "/default-hero.svg",
   home_top_image_alt: "Default hero image",
+  head_html: "",
   footer_html: "",
   theme: "ember",
   site_url: "",
@@ -160,7 +161,7 @@ export default function AdminSettings() {
   const [error, setError] = useState("");
   const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState("");
-  const canManageSecrets = hasRole(["admin"]);
+  const isAdmin = hasRole(["admin"]);
   const refreshTranslationModels = useCallback(() => setTranslationModelsRefresh((value) => value + 1), []);
 
   useAdminPageTitle("Settings");
@@ -179,7 +180,7 @@ export default function AdminSettings() {
         console.error("settings load failed", err);
         setSettings(defaults);
       } finally {
-        if (canManageSecrets) {
+        if (isAdmin) {
           try {
             const secretRes = await pb.collection("app_secrets").getList(1, 1, {
               fields: "id,gemini_api_key,opencode_go_api_key,opencode_zen_api_key",
@@ -199,7 +200,7 @@ export default function AdminSettings() {
       }
     };
     load();
-  }, [canManageSecrets]);
+  }, [isAdmin]);
 
   useEffect(() => {
     let active = true;
@@ -282,8 +283,10 @@ export default function AdminSettings() {
         setError("Settings record is not initialized yet. Please restart PocketBase.");
         return;
       }
+      const { head_html, ...settingsFields } = settings;
       const payload = {
-        ...settings,
+        ...settingsFields,
+        ...(isAdmin ? { head_html } : {}),
         translation_provider: settings.translation_provider.trim().toLowerCase(),
         translation_source_locale: settings.translation_source_locale.trim().toLowerCase(),
         translation_locales: settings.translation_locales.trim().toLowerCase(),
@@ -303,7 +306,7 @@ export default function AdminSettings() {
       if (trimmedGeminiKey !== "") secretPayload.gemini_api_key = trimmedGeminiKey;
       if (trimmedOpencodeGoKey !== "") secretPayload.opencode_go_api_key = trimmedOpencodeGoKey;
       if (trimmedOpencodeZenKey !== "") secretPayload.opencode_zen_api_key = trimmedOpencodeZenKey;
-      if (canManageSecrets && Object.keys(secretPayload).length > 0) {
+      if (isAdmin && Object.keys(secretPayload).length > 0) {
         const secretRes = await pb.collection("app_secrets").getList(1, 1, { fields: "id" });
         if (secretRes.items.length > 0) {
           await pb.collection("app_secrets").update(secretRes.items[0].id, secretPayload);
@@ -413,6 +416,17 @@ export default function AdminSettings() {
           <AdminTextField label="Site language" value={settings.site_language} onChange={(value) => update("site_language", value)} placeholder="ja" />
           <AdminTextField label="Home top image" value={settings.home_top_image} onChange={(value) => update("home_top_image", value)} />
           <AdminTextField label="Home top image alt" value={settings.home_top_image_alt} onChange={(value) => update("home_top_image_alt", value)} />
+          {isAdmin && (
+            <AdminTextAreaField
+              label="Head HTML"
+              name="head_html"
+              description={<>Add HTML before <code translate="no">&lt;/head&gt;</code> on every public page. For example, paste a site verification tag.</>}
+              value={settings.head_html}
+              onChange={(value) => update("head_html", value)}
+              rows={5}
+              spellCheck={false}
+            />
+          )}
           <AdminTextAreaField label="Footer HTML" value={settings.footer_html} onChange={(value) => update("footer_html", value)} rows={3} />
           <AdminSelectField
             label="Theme"
@@ -484,8 +498,8 @@ export default function AdminSettings() {
             options={translationModelOptions}
             placeholder={settings.translation_provider === "chatgpt" ? "Connect ChatGPT to load available models" : "Fetch models after configuring a key"}
           />
-          {settings.translation_provider === "chatgpt" && canManageSecrets ? <ChatGPTConnection onConnectionChange={refreshTranslationModels} /> : null}
-          {settings.translation_provider === "chatgpt" && !canManageSecrets ? <p className="admin-note">Ask an administrator to connect ChatGPT for this site.</p> : null}
+          {settings.translation_provider === "chatgpt" && isAdmin ? <ChatGPTConnection onConnectionChange={refreshTranslationModels} /> : null}
+          {settings.translation_provider === "chatgpt" && !isAdmin ? <p className="admin-note">Ask an administrator to connect ChatGPT for this site.</p> : null}
           {translationModelsError ? <p className="admin-note admin-settings-inline-note">{translationModelsError}</p> : null}
           <AdminTextField
             label="Translation requests/minute"
@@ -495,7 +509,7 @@ export default function AdminSettings() {
             min={1}
             max={1000}
           />
-          {canManageSecrets && (
+          {isAdmin && (
             <>
               <AdminTextField
                 label={`Gemini API Key ${hasGeminiApiKey ? "(saved)" : "(not set)"}`}

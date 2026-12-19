@@ -284,9 +284,11 @@ func renderHeadWithExtras(title string, settings SettingsRecord, extraHead strin
 		highlightDarkCSS, highlightLightCSS := highlightStylesheets(settings)
 		codeHighlight = fmt.Sprintf("<link rel=\"preconnect\" href=\"https://cdnjs.cloudflare.com\" crossorigin />\n    <link rel=\"preload\" href=\"%s\" as=\"style\" />\n    <link rel=\"preload\" href=\"%s\" as=\"style\" />\n    <link id=\"hljs-theme-link\" rel=\"stylesheet\" href=\"%s\" data-theme-dark=\"%s\" data-theme-light=\"%s\" />\n    <script defer src=\"https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js\"></script>", highlightDarkCSS, highlightLightCSS, highlightDarkCSS, highlightDarkCSS, highlightLightCSS)
 	}
-	if strings.TrimSpace(extraHead) != "" {
-		extraHead = strings.TrimSpace(extraHead)
+	// HeadHTML is administrator-authored markup.
+	if headHTML := strings.TrimSpace(settings.HeadHTML); headHTML != "" {
+		extraHead = strings.TrimSpace(extraHead) + "\n    " + headHTML
 	}
+	extraHead = strings.TrimSpace(extraHead)
 	feedAlternates := renderFeedAlternates(settings)
 
 	return fmt.Sprintf(`<!doctype html>
