@@ -17,24 +17,24 @@
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
     "dompurify": "^3.5.1",
-    "highlight.js": "^11.12.0",
+    "highlight.js": "^11.13.0",
     "js-sha256": "^1.1.0",
-    "marked": "^18.4.1",
+    "marked": "^18.4.2",
     "pocketbase": "^0.29.0",
     "react": "^19.3.1",
     "react-aria": "^3.54.0",
     "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7",
+    "react-router-dom": "^7.18.8",
     "react-stately": "^3.51.0"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "jsdom": "^31.1.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
