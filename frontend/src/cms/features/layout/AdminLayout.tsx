@@ -16,70 +16,45 @@ export default function AdminLayout() {
 
   const closeSidebar = () => setSidebarOpen(false);
 
-  const sidebarContent = (showBrand = true) => (
-    <>
-      {showBrand ? (
-        <div className="admin-brand">
-          <h2>Admin</h2>
-          <p className="admin-brand-note">Posts, pages, and site settings.</p>
-        </div>
-      ) : null}
-      <nav aria-label="Admin" className="admin-nav">
-        <NavLink className={({ isActive }) => (isActive ? "is-current" : undefined)} to="/posts" onClick={closeSidebar}>
-          Posts
-        </NavLink>
-        <NavLink className={({ isActive }) => (isActive ? "is-current" : undefined)} to="/pages" onClick={closeSidebar}>
-          Pages
-        </NavLink>
-        <NavLink className={({ isActive }) => (isActive ? "is-current" : undefined)} to="/settings" onClick={closeSidebar}>
-          Settings
-        </NavLink>
-        <AdminButton className="admin-ghost" onPress={() => { closeSidebar(); logout(); }}>
-          Sign Out
-        </AdminButton>
-      </nav>
-    </>
+  const navigation = (
+    <nav aria-label="Admin" className="admin-nav">
+      <NavLink to="/posts" onClick={closeSidebar}>
+        Posts
+      </NavLink>
+      <NavLink to="/pages" onClick={closeSidebar}>
+        Pages
+      </NavLink>
+      <NavLink to="/settings" onClick={closeSidebar}>
+        Settings
+      </NavLink>
+      <AdminButton onPress={() => { closeSidebar(); logout(); }}>
+        Sign Out
+      </AdminButton>
+    </nav>
   );
 
   return (
-    <div className="admin-shell" data-sidebar-open={sidebarOpen}>
-      <a className="admin-skip-link" href="#admin-content">
+    <div className="admin-shell">
+      <a className="mdst-button admin-skip-link" href="#admin-content">
         Skip to content
       </a>
-      <aside className="admin-sidebar">{sidebarContent()}</aside>
-      <div className="admin-sidebar-mobile">
-        <AdminDialog
-          open={sidebarOpen}
-          onClose={closeSidebar}
-          title="Admin"
-          overlayClassName="admin-drawer-backdrop"
-          shellClassName="admin-drawer-shell"
-        >
-          <div className="admin-modal-head admin-drawer-head">
-            <AdminButton ariaLabel="Close navigation" className="admin-modal-close admin-icon-button" onPress={closeSidebar}>
-              ←
-            </AdminButton>
-            <h2>Admin</h2>
-          </div>
-          <div className="admin-modal-body admin-mobile-nav">{sidebarContent(false)}</div>
-        </AdminDialog>
-      </div>
+      <aside className="admin-sidebar">
+        <div className="admin-brand">
+          <strong>Admin</strong>
+          <p className="admin-note">Posts, pages, and site settings.</p>
+        </div>
+        {navigation}
+      </aside>
+      <AdminDialog open={sidebarOpen} onClose={closeSidebar} title="Admin" variant="drawer">
+        {navigation}
+      </AdminDialog>
       <main className="admin-main" id="admin-content" tabIndex={-1}>
         <div className="admin-main-chrome">
           <p className="admin-eyebrow">Content</p>
-          <p className="admin-main-note">Draft, review, and ship content.</p>
+          <p className="admin-note">Draft, review, and ship content.</p>
         </div>
-        <AdminButton
-          ariaLabel="Toggle menu"
-          className="admin-sidebar-toggle"
-          onPress={() => setSidebarOpen((open) => !open)}
-          type="button"
-        >
-          <span aria-hidden="true" className="admin-sidebar-toggle-icon">
-            <span />
-            <span />
-            <span />
-          </span>
+        <AdminButton className="admin-sidebar-toggle" onPress={() => setSidebarOpen(true)}>
+          <span aria-hidden="true">☰</span> Menu
         </AdminButton>
         <Outlet />
       </main>

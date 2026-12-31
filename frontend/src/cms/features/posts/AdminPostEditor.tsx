@@ -10,7 +10,7 @@ import {
   AdminButton,
   AdminComboBoxField,
   AdminConfirmDialog,
-  AdminFileTriggerField,
+  AdminFileField,
   AdminSelectField,
   AdminTextAreaField,
   AdminTextField,
@@ -727,7 +727,7 @@ export default function AdminPostEditor() {
         </div>
         <div className="admin-header-actions">
           {saving || isDirty || saveMessage ? (
-            <span className="admin-inline-status">
+            <span className="mdst-tag" role="status">
               {saving ? "Saving…" : isDirty ? "Unsaved" : lastSavedAt ? `Saved ${lastSavedAt}` : "Saved"}
             </span>
           ) : null}
@@ -754,15 +754,15 @@ export default function AdminPostEditor() {
         }}
       />
       {loadingPost ? (
-        <div className="admin-empty-state">
+        <div className="mdst-card admin-empty-state">
           <p>Loading post…</p>
         </div>
       ) : null}
       {!loadingPost && loadFailed ? (
-        <div className="admin-empty-state admin-error-state">
+        <div className="mdst-card admin-empty-state">
           <p>Post not found or you do not have permission to edit it.</p>
-          <div className="admin-toolbar-actions">
-            <AdminButton className="admin-primary" onPress={() => navigate("/posts")}>
+          <div className="admin-actions">
+            <AdminButton variant="solid" onPress={() => navigate("/posts")}>
               Back to Posts
             </AdminButton>
             <AdminButton onPress={() => window.location.reload()}>
@@ -774,7 +774,7 @@ export default function AdminPostEditor() {
       {!loadingPost && !loadFailed ? (
       <div className="admin-editor-shell">
         <div className="admin-editor-main">
-          <div className="admin-form-section admin-editor-canvas">
+          <div className="admin-editor-canvas">
             <p className="admin-section-label">Content</p>
             <p className="admin-note">Set title and slug, then move directly into the body editor. Supporting fields follow below.</p>
             <TitleSlugFields
@@ -822,11 +822,11 @@ export default function AdminPostEditor() {
                 markDirty();
               }}
               onMarkdownViewModeChange={setMarkdownViewMode}
+              error={fieldErrors.body}
             />
-            {fieldErrors.body && <p className="admin-error-inline">{fieldErrors.body}</p>}
-            <details className="admin-secondary-section">
+            <details className="mdst-details">
               <summary>Excerpt and locale</summary>
-              <div className="admin-secondary-section-body">
+              <div className="admin-stack">
                 <AdminTextAreaField
                   label="Excerpt"
                   value={liveExcerptValue}
@@ -844,15 +844,13 @@ export default function AdminPostEditor() {
                 )}
                 {id !== "new" && localeOptions.length > 0 && (
                   <div className="admin-locale-bar">
-                    <div className="admin-locale-copy">
+                    <div>
                       <p className="admin-section-label">Locale</p>
                       <p className="admin-note">
                         Source: {sourceLocale}. Targets: {localeOptions.filter((locale) => locale !== sourceLocale).join(", ") || "none"}.
                       </p>
                     </div>
                     <AdminSelectField
-                      ariaLabel="Edit locale"
-                      className="admin-locale-select"
                       label="Editing locale"
                       value={selectedLocale}
                       onChange={(value) => switchLocale(value)}
@@ -868,109 +866,121 @@ export default function AdminPostEditor() {
           </div>
         </div>
         <aside className="admin-editor-rail">
-          <div className="admin-form admin-form-section admin-rail-section admin-rail-panel">
-            <p className="admin-section-label">Publishing</p>
-            <p className="admin-note">Release timing and visibility.</p>
-            <PublishFields
-              publishedAt={publishedAt}
-              published={published}
-              onPublishedAtChange={onPublishedAtChange}
-              onPublishedChange={onPublishedChange}
-            />
-          </div>
-          <div className="admin-form admin-form-section admin-rail-section admin-rail-panel">
-            <p className="admin-section-label">Metadata</p>
-            <p className="admin-note">Category, author, and tags.</p>
-            <AdminComboBoxField
-              ariaLabel="Category"
-              label="Category"
-              value={category}
-              onInputChange={(value) => {
-                setCategory(value);
-                markDirty();
-                setActiveCategorySuggestion(-1);
-              }}
-              onSelectionChange={(value) => {
-                setCategory(value);
-                markDirty();
-                setActiveCategorySuggestion(-1);
-              }}
-              options={categorySuggestions.map((item) => ({ value: item, label: item }))}
-              onKeyDown={onCategoryInputKeyDown}
-              onBlur={applyCategoryInput}
-              enterKeyHint="done"
-            />
-            <AdminSelectField
-              label="Author"
-              value={author}
-              onChange={(value) => {
-                setAuthor(value);
-                markDirty();
-              }}
-              options={[
-                { value: "", label: "(none)" },
-                ...authors.map((user) => ({
-                  value: user.id,
-                  label: user.name || user.email || user.id,
-                })),
-              ]}
-            />
-            <AdminComboBoxField
-              ariaLabel="Tags"
-              inputRef={tagInputRef}
-              label="Tags"
-              value={tagInput}
-              onInputChange={(next) => {
-                setTagInput(next);
-                markDirty();
-                setActiveTagSuggestion(-1);
-              }}
-              onSelectionChange={(value) => addTag(value)}
-              options={tagSuggestions.map((tag) => ({ value: tag, label: tag }))}
-              onKeyDown={onTagInputKeyDown}
-              onBlur={applyTagInputOnBlur}
-              placeholder="Type tag and press Enter"
-              enterKeyHint="done"
-            />
-            {fieldErrors.tags && <p className="admin-error-inline">{fieldErrors.tags}</p>}
-            {currentTags.length > 0 && (
-              <div className="admin-tag-suggestions admin-selected-tags">
-                {currentTags.map((tag) => (
-                  <AdminButton key={`selected-${tag}`} onPress={() => removeTag(tag)}>
-                    {tag} ×
-                  </AdminButton>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="admin-form admin-form-section admin-rail-section admin-rail-panel">
-            <p className="admin-section-label">Assets</p>
-            <p className="admin-note">Featured image and attachments.</p>
-            <AdminFileTriggerField
-              label="Featured image"
-              buttonLabel="Choose image"
-              acceptedFileTypes={["image/*"]}
-              description={featuredImage ? featuredImage.name : "No image selected."}
-              onSelect={(files) => {
-                setFeaturedImage(files?.[0] ?? null);
-                markDirty();
-              }}
-            />
-            <AdminFileTriggerField
-              label="Attachments"
-              buttonLabel="Choose files"
-              allowsMultiple
-              description={
-                attachments.length > 0
-                  ? `${attachments.length} file(s): ${attachments.map((file) => file.name).join(", ")}`
-                  : "No files selected."
-              }
-              onSelect={(files) => {
-                setAttachments(files ?? []);
-                markDirty();
-              }}
-            />
-          </div>
+          <section className="mdst-card">
+            <div className="mdst-card__header">
+              <h2 className="admin-card-title">Publishing</h2>
+              <p className="admin-note">Release timing and visibility.</p>
+            </div>
+            <div className="mdst-card__body admin-stack">
+              <PublishFields
+                publishedAt={publishedAt}
+                published={published}
+                onPublishedAtChange={onPublishedAtChange}
+                onPublishedChange={onPublishedChange}
+              />
+            </div>
+          </section>
+          <section className="mdst-card">
+            <div className="mdst-card__header">
+              <h2 className="admin-card-title">Metadata</h2>
+              <p className="admin-note">Category, author, and tags.</p>
+            </div>
+            <div className="mdst-card__body admin-stack">
+              <AdminComboBoxField
+                label="Category"
+                value={category}
+                onInputChange={(value) => {
+                  setCategory(value);
+                  markDirty();
+                  setActiveCategorySuggestion(-1);
+                }}
+                onSelectionChange={(value) => {
+                  setCategory(value);
+                  markDirty();
+                  setActiveCategorySuggestion(-1);
+                }}
+                options={categorySuggestions.map((item) => ({ value: item, label: item }))}
+                onKeyDown={onCategoryInputKeyDown}
+                onBlur={applyCategoryInput}
+                enterKeyHint="done"
+              />
+              <AdminSelectField
+                label="Author"
+                value={author}
+                onChange={(value) => {
+                  setAuthor(value);
+                  markDirty();
+                }}
+                options={[
+                  { value: "", label: "(none)" },
+                  ...authors.map((user) => ({
+                    value: user.id,
+                    label: user.name || user.email || user.id,
+                  })),
+                ]}
+              />
+              <AdminComboBoxField
+                inputRef={tagInputRef}
+                label="Tags"
+                value={tagInput}
+                onInputChange={(next) => {
+                  setTagInput(next);
+                  markDirty();
+                  setActiveTagSuggestion(-1);
+                }}
+                onSelectionChange={(value) => addTag(value)}
+                options={tagSuggestions.map((tag) => ({ value: tag, label: tag }))}
+                onKeyDown={onTagInputKeyDown}
+                onBlur={applyTagInputOnBlur}
+                placeholder="Type tag and press Enter"
+                enterKeyHint="done"
+                error={fieldErrors.tags}
+              />
+              {currentTags.length > 0 && (
+                <div className="admin-choice-group">
+                  {currentTags.map((tag) => (
+                    <span className="mdst-tag" key={`selected-${tag}`}>
+                      {tag}
+                      <button
+                        aria-label={`Remove ${tag}`}
+                        className="mdst-tag__dismiss"
+                        onClick={() => removeTag(tag)}
+                        type="button"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+          <section className="mdst-card">
+            <div className="mdst-card__header">
+              <h2 className="admin-card-title">Assets</h2>
+              <p className="admin-note">Featured image and attachments.</p>
+            </div>
+            <div className="mdst-card__body admin-stack">
+              <AdminFileField
+                label="Featured image"
+                accept="image/*"
+                files={featuredImage ? [featuredImage] : []}
+                onSelect={(files) => {
+                  setFeaturedImage(files[0] ?? null);
+                  markDirty();
+                }}
+              />
+              <AdminFileField
+                label="Attachments"
+                multiple
+                files={attachments}
+                onSelect={(files) => {
+                  setAttachments(files);
+                  markDirty();
+                }}
+              />
+            </div>
+          </section>
         </aside>
       </div>
       ) : null}

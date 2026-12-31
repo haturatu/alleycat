@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { hasRole, isAuthed, pb } from "@cms/lib/pb";
 import { AdminButton, AdminTextField } from "@cms/ui/AriaControls";
+import FormStatusMessage from "@cms/ui/FormStatusMessage";
 import useAdminPageTitle from "@cms/useAdminPageTitle";
 import "@cms/styles/index.css";
 
@@ -58,44 +59,52 @@ export default function AdminLogin() {
   return (
     <div className="admin-login">
       <div className="admin-login-shell">
-        <section className="admin-login-panel admin-login-story">
+        <section className="admin-stack">
           <p className="admin-eyebrow">Admin</p>
           <h1>Shape the next publish cycle with intention.</h1>
-          <p className="admin-login-copy">
+          <p>
             Sign in to manage posts, pages, media, and site settings.
           </p>
-          <p className="admin-login-kicker">Write clearly. Review quickly. Publish with less friction.</p>
+          <p className="mdst-muted">Write clearly. Review quickly. Publish with less friction.</p>
           <div className="admin-login-metrics">
-            <article className="admin-summary-card">
-              <span className="admin-summary-label">Workspace</span>
-              <strong>Calm</strong>
-              <p>Focused editing surfaces with operational controls close at hand.</p>
+            <article className="mdst-card mdst-card--sm">
+              <div className="mdst-card__body admin-stack">
+                <span className="admin-section-label">Workspace</span>
+                <strong>Calm</strong>
+                <p>Focused editing surfaces with operational controls close at hand.</p>
+              </div>
             </article>
-            <article className="admin-summary-card">
-              <span className="admin-summary-label">Access</span>
-              <strong>Role-based</strong>
-              <p>Admins and editors enter the same publishing room with clear boundaries.</p>
+            <article className="mdst-card mdst-card--sm">
+              <div className="mdst-card__body admin-stack">
+                <span className="admin-section-label">Access</span>
+                <strong>Role-based</strong>
+                <p>Admins and editors enter the same publishing room with clear boundaries.</p>
+              </div>
             </article>
           </div>
         </section>
-        <form onSubmit={submit} className="admin-card admin-login-panel admin-login-form">
-          <div className="admin-login-head">
+        <form onSubmit={submit} className="mdst-card">
+          <div className="mdst-card__header">
             <p className="admin-section-label">Secure Access</p>
             <h2>Admin Sign In</h2>
             <p className="admin-note">Use your CMS credentials to enter the editorial workspace.</p>
           </div>
-          <AdminTextField label="Email" value={email} onChange={setEmail} type="email" required />
-          <AdminTextField
-            label="Password"
-            value={password}
-            onChange={setPassword}
-            type="password"
-            required
-          />
-          <p className="admin-login-error" aria-live="polite">{error || "\u00a0"}</p>
-          <AdminButton className="admin-primary" type="submit">
-            Sign In
-          </AdminButton>
+          <div className="mdst-card__body admin-stack">
+            <AdminTextField label="Email" value={email} onChange={setEmail} type="email" name="email" autoComplete="username" spellCheck={false} required />
+            <AdminTextField
+              label="Password"
+              value={password}
+              onChange={setPassword}
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+            />
+            <FormStatusMessage error={error} />
+            <AdminButton variant="solid" type="submit">
+              Sign In
+            </AdminButton>
+          </div>
         </form>
       </div>
     </div>

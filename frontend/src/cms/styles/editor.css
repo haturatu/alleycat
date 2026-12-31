@@ -1,456 +1,167 @@
+.admin-editor-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: var(--mdst-space-xl);
+  align-items: start;
+}
+
+.admin-editor-canvas,
+.admin-editor-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mdst-space-md);
+}
+
+.admin-title-input {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.admin-slug-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--mdst-space-sm);
+  align-items: end;
+}
+
+/* Keep the buttons level with the input while an error shows under it. */
+.admin-slug-row:has([aria-invalid="true"]) {
+  align-items: center;
+}
+
+.admin-field-head,
+.admin-locale-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+  gap: var(--mdst-space-md);
+  align-items: end;
+}
+
 .editor {
-  padding: 18px 18px 14px;
-  width: 100%;
-  box-sizing: border-box;
-  min-width: 0;
-  max-width: 100%;
-  border-radius: 10px;
-  border: 1px solid rgb(15 23 42 / 8%);
-  background: var(--admin-surface);
-  box-shadow: none;
+  border: var(--admin-line);
 }
 
 .editor-toolbar {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-  padding: 2px 0 5px;
-  border-bottom: 1px solid rgb(15 23 42 / 8%);
   position: sticky;
-  top: 5em;
+  top: var(--admin-header-height);
   z-index: 1;
-  background: rgb(255 255 255 / 96%);
+  padding: var(--mdst-space-sm);
+  background: var(--mdst-color-bg);
+  border-bottom: var(--admin-line);
 }
-
-.editor-toolbar-group {
-  display: inline-flex;
-  gap: 4px;
-  padding-right: 6px;
-  margin-right: 4px;
-  border-right: 1px solid var(--admin-border);
-}
-
-.editor-toolbar-group:last-child {
-  border-right: none;
-  margin-right: 0;
-  padding-right: 0;
-}
-
-.editor-toolbar button {
-  border: 1px solid rgb(15 23 42 / 8%);
-  background: var(--admin-surface);
-  padding: 6px 10px;
-  cursor: pointer;
-  border-radius: 8px;
-  font-size: 0.9rem;
-}
-
-.editor-toolbar button:focus-visible {
-  outline: none;
-  border-color: var(--admin-accent);
-  box-shadow: 0 0 0 3px rgb(91 108 255 / 14%);
-}
-
-.editor-toolbar button[aria-pressed="true"] {
-  border-color: transparent;
-  background: rgb(91 108 255 / 8%);
-  color: var(--admin-accent-strong);
-  box-shadow: inset 0 0 0 1px rgb(91 108 255 / 16%);
-}
-
-/* stylelint-disable selector-class-pattern */
-.editor .ProseMirror {
-  min-height: 520px;
-  outline: none;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: normal;
-  line-height: 1.7;
-}
-
-.editor .ProseMirror code {
-  font-family: "IBM Plex Mono", "Cascadia Mono", SFMono-Regular, Menlo, monospace;
-  font-size: 0.95em;
-  background: var(--admin-ink);
-  color: var(--admin-sidebar-ink);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.editor .ProseMirror img,
-.admin-markdown-preview img {
-  display: block;
-  max-width: 100%;
-  width: auto;
-  height: auto;
-}
-
-.admin-markdown-preview pre {
-  white-space: pre;
-  word-break: normal;
-  overflow-x: auto;
-  max-width: 100%;
-  background: var(--admin-sidebar);
-  color: var(--admin-sidebar-ink);
-  padding: 12px 14px;
-  border-radius: var(--admin-radius-sm);
-  border: 1px solid #2b2b2b;
-  line-height: 1.5;
-  margin: 14px 0;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 28%) transparent;
-}
-
-.admin-markdown-preview pre code {
-  display: block;
-  min-width: max-content;
-}
-
-.editor .ProseMirror pre {
-  white-space: pre;
-  word-break: normal;
-  overflow-x: auto;
-  max-width: 100%;
-  background: var(--admin-sidebar);
-  color: var(--admin-sidebar-ink);
-  padding: 12px 14px;
-  border-radius: var(--admin-radius-sm);
-  border: 1px solid #2b2b2b;
-  line-height: 1.5;
-  margin: 14px 0;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 28%) transparent;
-}
-
-.editor .ProseMirror pre code {
-  display: block;
-  min-width: max-content;
-}
-/* stylelint-enable selector-class-pattern */
 
 .admin-markdown-panel textarea {
-  min-height: 520px;
-  line-height: 1.7;
-  border: 1px solid rgb(15 23 42 / 8%);
-  background: var(--admin-surface);
-  border-radius: 10px;
-  max-width: 100%;
-}
-
-.admin-markdown-panel,
-.admin-tab-panel,
-.admin-markdown-preview {
-  min-width: 0;
-  max-width: 100%;
+  min-height: 32rem;
 }
 
 .admin-markdown-preview {
-  padding: 20px;
+  border: var(--admin-line);
+}
+
+/* stylelint-disable-next-line selector-class-pattern -- ProseMirror's own class */
+:is(.admin-markdown-preview, .editor .ProseMirror) {
+  min-height: 32rem;
+  padding: var(--mdst-space-md);
   line-height: 1.7;
-  min-height: 520px;
-  border: 1px solid rgb(15 23 42 / 8%);
-  background: var(--admin-surface);
-  overflow-x: hidden;
-}
+  overflow-wrap: anywhere;
 
-.admin-markdown-preview,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror {
-  color: var(--admin-ink);
-}
-
-.admin-markdown-preview > :first-child,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror > :first-child {
-  margin-top: 0;
-}
-
-.admin-markdown-preview > :last-child,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror > :last-child {
-  margin-bottom: 0;
-}
-
-.admin-markdown-preview :is(h1, h2, h3, h4, h5, h6),
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
-  margin: 1.5em 0 0.55em;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  color: var(--admin-ink);
-}
-
-.admin-markdown-preview h1,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror h1 {
-  font-size: clamp(2rem, 3vw, 2.5rem);
-}
-
-.admin-markdown-preview h2,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror h2 {
-  font-size: clamp(1.55rem, 2.3vw, 1.9rem);
-  padding-bottom: 0.22em;
-  border-bottom: 1px solid var(--admin-border);
-}
-
-.admin-markdown-preview h3,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror h3 {
-  font-size: clamp(1.28rem, 2vw, 1.5rem);
-}
-
-.admin-markdown-preview h4,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror h4 {
-  font-size: 1.1rem;
-}
-
-.admin-markdown-preview :is(h5, h6),
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror :is(h5, h6) {
-  font-size: 0.96rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.admin-markdown-preview p,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror p {
-  margin: 0 0 1em;
-}
-
-.admin-markdown-preview :is(ul, ol),
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror :is(ul, ol) {
-  margin: 0 0 1.15em;
-  padding-left: 1.4em;
-}
-
-.admin-markdown-preview li + li,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror li + li {
-  margin-top: 0.3em;
-}
-
-.admin-markdown-preview li :is(ul, ol),
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror li :is(ul, ol) {
-  margin-top: 0.45em;
-  margin-bottom: 0.2em;
-}
-
-.admin-markdown-preview input[type="checkbox"],
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror input[type="checkbox"] {
-  width: 1rem;
-  height: 1rem;
-  margin: 0 0.55rem 0 0;
-  accent-color: var(--admin-accent-strong);
-  vertical-align: text-bottom;
-}
-
-.admin-markdown-preview blockquote,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror blockquote {
-  margin: 1.25em 0;
-  padding: 0.1rem 0 0.1rem 1rem;
-  border-left: 4px solid var(--admin-accent);
-  color: var(--admin-ink-soft);
-  background: rgb(91 108 255 / 4%);
-}
-
-.admin-markdown-preview blockquote > :last-child,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror blockquote > :last-child,
-.admin-markdown-preview .markdown-alert > :last-child,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror .markdown-alert > :last-child {
-  margin-bottom: 0;
-}
-
-.admin-markdown-preview a,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror a {
-  color: var(--admin-accent-strong);
-  text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.15em;
-}
-
-.admin-markdown-preview strong,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror strong {
-  color: var(--admin-ink);
-}
-
-.admin-markdown-preview em,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror em {
-  font-style: italic;
-}
-
-.admin-markdown-preview :is(del, s, strike),
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror :is(del, s, strike) {
-  color: var(--admin-ink-soft);
-  text-decoration-thickness: 0.08em;
-}
-
-.admin-markdown-preview mark,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror mark {
-  padding: 0.08em 0.22em;
-  border-radius: 0.2em;
-  background: rgb(255 226 122 / 65%);
-  color: inherit;
-}
-
-.admin-markdown-preview hr,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror hr {
-  margin: 2rem 0;
-  border: 0;
-  border-top: 1px solid var(--admin-border);
-}
-
-.admin-markdown-preview table,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror table {
-  width: 100%;
-  margin: 1.2rem 0;
-  border-collapse: collapse;
-  display: block;
-  overflow-x: auto;
-}
-
-.admin-markdown-preview th,
-.admin-markdown-preview td,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror th,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror td {
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--admin-border);
-  text-align: left;
-  vertical-align: top;
-}
-
-.admin-markdown-preview th,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror th {
-  background: rgb(15 23 42 / 4%);
-  font-weight: 700;
-}
-
-.admin-markdown-preview tr:nth-child(even) td,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror tr:nth-child(even) td {
-  background: rgb(15 23 42 / 2%);
-}
-
-.admin-markdown-preview .markdown-alert,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror .markdown-alert {
-  --alert-color: var(--admin-accent);
-  margin: 1.2rem 0;
-  padding: 0.9rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--alert-color) 28%, transparent);
-  border-left-width: 4px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--alert-color) 7%, var(--admin-surface));
-}
-
-.admin-markdown-preview .markdown-alert-title,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror .markdown-alert-title {
-  margin: 0 0 0.45rem;
-  font-weight: 700;
-  color: var(--admin-ink);
-}
-
-.admin-markdown-preview .markdown-alert-note,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror .markdown-alert-note {
-  --alert-color: #2563eb;
-}
-
-.admin-markdown-preview .markdown-alert-tip,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror .markdown-alert-tip {
-  --alert-color: #059669;
-}
-
-.admin-markdown-preview .markdown-alert-important,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror .markdown-alert-important {
-  --alert-color: #9333ea;
-}
-
-.admin-markdown-preview .markdown-alert-warning,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror .markdown-alert-warning {
-  --alert-color: #ca8a04;
-}
-
-.admin-markdown-preview .markdown-alert-caution,
-/* stylelint-disable-next-line selector-class-pattern */
-.editor .ProseMirror .markdown-alert-caution {
-  --alert-color: #dc2626;
-}
-
-@media (width <= 960px) {
-  .editor {
-    padding: 10px;
+  /* modest-ui only spaces the children of unclassed containers. */
+  & > * + *,
+  & blockquote > * + *,
+  & .markdown-alert > * + * {
+    margin-block-start: var(--mdst-flow-space);
   }
 
-  .editor-toolbar {
-    top: 4em;
-    gap: 0em;
+  & h2 {
+    padding-bottom: 0.2em;
+    border-bottom: var(--admin-line);
   }
 
-  .editor-toolbar button {
-    flex: 1 1 calc(50% - 8px);
-    justify-content: center;
+  & img {
+    height: auto;
   }
 
-  .editor-toolbar-group {
-    width: 100%;
-    margin-right: 0;
-    padding-right: 0;
-    border-right: none;
+  & pre {
+    overflow-x: auto;
+    overflow-wrap: normal;
+    white-space: pre;
   }
 
-  .admin-markdown-panel textarea {
-    min-height: 220px;
-  }
-
-  .admin-markdown-preview,
-  /* stylelint-disable-next-line selector-class-pattern */
-  .editor .ProseMirror {
-    min-height: 240px;
-  }
-
-  /* stylelint-disable-next-line selector-class-pattern */
-  .editor .ProseMirror pre,
-  .admin-markdown-preview pre {
-    padding: 10px 12px;
-    font-size: 0.84rem;
-  }
-
-  /* stylelint-disable selector-class-pattern */
-  .editor .ProseMirror pre,
-  .editor .ProseMirror pre code,
-  .admin-markdown-preview pre,
-  .admin-markdown-preview pre code {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  & pre code {
     word-break: normal;
   }
 
-  .editor .ProseMirror pre code,
-  .admin-markdown-preview pre code {
-    min-width: 0;
+  /* highlight.js paints its own background and padding. */
+  & pre:has(> .hljs) {
+    padding: 0;
   }
-  /* stylelint-enable selector-class-pattern */
+
+  & table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  & :is(th, td) {
+    padding: var(--mdst-space-sm) var(--mdst-space-md);
+    border: var(--admin-line);
+  }
+
+  & li input[type="checkbox"] {
+    display: inline-block;
+    margin-inline-end: var(--mdst-space-sm);
+    vertical-align: middle;
+  }
+
+  & .markdown-alert {
+    --alert-color: var(--mdst-color-fg);
+
+    padding: var(--mdst-space-md);
+    border: var(--mdst-border-width) solid var(--alert-color);
+    border-inline-start-width: 4px;
+  }
+
+  & .markdown-alert-title {
+    font-weight: 600;
+    color: var(--alert-color);
+  }
+
+  & .markdown-alert-note {
+    --alert-color: #2563eb;
+  }
+
+  & .markdown-alert-tip {
+    --alert-color: var(--mdst-color-success);
+  }
+
+  & .markdown-alert-important {
+    --alert-color: #9333ea;
+  }
+
+  & .markdown-alert-warning {
+    --alert-color: var(--mdst-color-warning);
+  }
+
+  & .markdown-alert-caution {
+    --alert-color: var(--mdst-color-danger);
+  }
+}
+
+@media (width <= 960px) {
+  .admin-editor-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-markdown-panel textarea,
+  /* stylelint-disable-next-line selector-class-pattern -- ProseMirror's own class */
+  :is(.admin-markdown-preview, .editor .ProseMirror) {
+    min-height: 16rem;
+  }
+}
+
+@media (width <= 640px) {
+  .admin-slug-row,
+  .admin-field-head,
+  .admin-locale-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

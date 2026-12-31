@@ -1,7 +1,6 @@
-@import url("./tokens.css");
+/* modest-ui lives in the `mdst-ui` cascade layer, so everything below wins over it. */
+@import url("mdst-ui/dist/modest-ui.css");
 @import url("./layout.css");
-@import url("./surfaces.css");
 @import url("./forms.css");
 @import url("./tables.css");
 @import url("./editor.css");
-@import url("./modals.css");

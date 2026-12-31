@@ -128,12 +128,12 @@ export default function ChatGPTConnection({ onConnectionChange }: { onConnection
   };
 
   return (
-    <div className="admin-settings-subsection">
+    <div className="admin-settings-subsection admin-settings-wide">
       <h3>ChatGPT connection</h3>
       <p className="admin-note">Use your ChatGPT plan for this site’s slug generation and translation. Your plan’s shared limits apply.</p>
       {!status?.connected && !pending ? <p className="admin-note">When this CMS runs on another computer or in Docker, you will finish sign-in here by pasting the completion page’s address.</p> : null}
       <p role="status">{status ? status.connected ? `Connected${status.email ? ` as ${status.email}` : ""}` : "Not connected" : "Checking connection…"}</p>
-      {error ? <p role="alert" className="admin-error">{error}</p> : null}
+      {error ? <p role="alert" className="admin-field-error">{error}</p> : null}
       {notice ? <p role="status" className="admin-note">{notice}</p> : null}
       {pending ? (
         <>
@@ -145,13 +145,13 @@ export default function ChatGPTConnection({ onConnectionChange }: { onConnection
             <li>Paste that address below and select Complete connection. Do not share the address; it contains a one-time sign-in code.</li>
           </ol>
           <AdminTextField label="Completion address" type="url" value={callbackUrl} onChange={setCallbackUrl} placeholder="http://127.0.0.1:…/auth/callback?code=…" />
-          <AdminButton className="admin-primary" disabled={busy || !callbackUrl.trim()} onPress={complete}>Complete connection</AdminButton>
-          <AdminButton className="admin-ghost" disabled={busy} onPress={cancel}>Cancel sign-in</AdminButton>
+          <AdminButton variant="solid" disabled={busy || !callbackUrl.trim()} onPress={complete}>Complete connection</AdminButton>
+          <AdminButton disabled={busy} onPress={cancel}>Cancel sign-in</AdminButton>
         </>
       ) : status?.connected ? (
-        <AdminButton className="admin-ghost" disabled={busy} onPress={disconnect}>{busy ? "Disconnecting…" : "Disconnect ChatGPT"}</AdminButton>
+        <AdminButton disabled={busy} onPress={disconnect}>{busy ? "Disconnecting…" : "Disconnect ChatGPT"}</AdminButton>
       ) : (
-        <AdminButton className="admin-primary" disabled={busy || !status} onPress={start}>{busy ? "Preparing sign-in…" : "Continue with ChatGPT"}</AdminButton>
+        <AdminButton variant="solid" disabled={busy || !status} onPress={start}>{busy ? "Preparing sign-in…" : "Continue with ChatGPT"}</AdminButton>
       )}
       <p className="admin-note"><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Manage ChatGPT app usage and permissions</a></p>
     </div>

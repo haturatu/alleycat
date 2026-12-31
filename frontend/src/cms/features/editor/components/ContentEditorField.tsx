@@ -16,6 +16,7 @@ type ContentEditorFieldProps = {
   onMarkdownBodyChange: (value: string) => void;
   onEditorModeChange: (mode: EditorMode) => void;
   onMarkdownViewModeChange: (mode: MarkdownViewMode) => void;
+  error?: string;
 };
 
 export default function ContentEditorField({
@@ -27,6 +28,7 @@ export default function ContentEditorField({
   onMarkdownBodyChange,
   onEditorModeChange,
   onMarkdownViewModeChange,
+  error,
 }: ContentEditorFieldProps) {
   const markdownTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const previewHtml = useMemo(() => {
@@ -76,14 +78,13 @@ export default function ContentEditorField({
   return (
     <div className="admin-field">
       <div className="admin-field-head">
-        <div className="admin-editor-headline">
-          <span>Content</span>
+        <div>
+          <strong>Content</strong>
           <p className="admin-note">
             Use Rich editor for visual drafting and Markdown when you need tighter control over code-heavy posts.
           </p>
         </div>
         <AdminSelectField
-          className="admin-editor-mode"
           label="Editor mode"
           value={editorMode}
           onChange={(value) => handleEditorModeChange(value as EditorMode)}
@@ -107,6 +108,9 @@ export default function ContentEditorField({
                 label: "Write",
                 panel: (
                   <textarea
+                    aria-invalid={error ? true : undefined}
+                    aria-label="Markdown content"
+                    className="mdst-input mdst-mono"
                     ref={markdownTextareaRef}
                     value={markdownBody}
                     rows={14}
@@ -130,6 +134,7 @@ export default function ContentEditorField({
           />
         </div>
       )}
+      {error ? <small className="admin-field-error" role="alert">{error}</small> : null}
     </div>
   );
 }
