@@ -64,7 +64,7 @@
   color: var(--mdst-color-bg);
 }
 
-@media (width <= 480px) {
+@media (width <= 640px) {
   .admin-filter-bar {
     grid-template-columns: minmax(0, 1fr);
   }

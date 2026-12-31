@@ -328,9 +328,7 @@ dialog > [class$="__body"] {
   .admin-settings-fields {
     grid-template-columns: minmax(0, 1fr);
   }
-}
 
-@media (width <= 480px) {
   .admin-login-metrics {
     grid-template-columns: minmax(0, 1fr);
   }
