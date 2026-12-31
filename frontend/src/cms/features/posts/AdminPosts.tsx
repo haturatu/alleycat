@@ -5,11 +5,14 @@ import { formatDate } from "@cms/utils/text";
 import {
   AdminButton,
   AdminConfirmDialog,
+  AdminPagination,
   AdminSelectField,
   AdminTable,
   AdminTextField,
+  buttonClass,
 } from "@cms/ui/AriaControls";
 import FormStatusMessage from "@cms/ui/FormStatusMessage";
+import StatusTag from "@cms/ui/StatusTag";
 import useAdminPageTitle from "@cms/useAdminPageTitle";
 
 const extractMediaIds = (value?: string) => {
@@ -241,7 +244,7 @@ export default function AdminPosts() {
           <p className="admin-eyebrow">Posts</p>
           <h1>Posts</h1>
         </div>
-        <Link className="admin-primary" to="/posts/new">
+        <Link className={buttonClass("solid")} to="/posts/new">
           New Post
         </Link>
       </header>
@@ -267,6 +270,7 @@ export default function AdminPosts() {
         open={deleteTargetId !== null}
         title="Delete post"
         message="This post and its translations will be removed immediately. Delete them?"
+        danger
         confirmLabel={deleteLoading ? "Deleting…" : "Delete Post"}
         confirmDisabled={deleteLoading}
         onCancel={() => setDeleteTargetId(null)}
@@ -277,10 +281,10 @@ export default function AdminPosts() {
         }}
       />
       <div className="admin-stack">
-        <section className="admin-toolbar admin-toolbar-section admin-filter-bar">
-          <div className="admin-toolbar-heading">
+        <section className="admin-filter-bar">
+          <div className="admin-filter-heading">
             <p className="admin-section-label">Search and filter</p>
-            <p className="admin-toolbar-note">
+            <p className="admin-note">
               {query.trim()
                 ? `Filtering posts by "${query.trim()}".`
                 : "Narrow the queue by title, slug, tags, or category."}
@@ -288,10 +292,10 @@ export default function AdminPosts() {
           </div>
           <AdminTextField
             ariaLabel="Search posts"
-            className="admin-input"
             label="Search"
             value={query}
             type="search"
+            autoComplete="off"
             placeholder="Search title, slug, tags, or category…"
             onChange={(value) => {
               updateParams({ q: value || null, page: null });
@@ -299,7 +303,6 @@ export default function AdminPosts() {
           />
           <AdminSelectField
             ariaLabel="Rows per page"
-            className="admin-field"
             label="Rows per page"
             value={perPage}
             onChange={(value) => {
@@ -316,14 +319,15 @@ export default function AdminPosts() {
       {loading ? <p className="admin-note">Loading posts…</p> : null}
       <div className="admin-list-shell">
         {selected.size > 0 ? (
-          <div className="admin-table-utility admin-list-strip is-active">
-            <div className="admin-table-utility-copy">
-              <p className="admin-table-selection">{selected.size} selected</p>
-              <p className="admin-note">Publish or unpublish the selected rows.</p>
+          <div className="mdst-banner mdst-banner--top mdst-info">
+            <div className="mdst-banner__content" role="status">
+              <strong>{selected.size} selected</strong>
+              <p>Publish or unpublish the selected rows.</p>
             </div>
-            <div className="admin-toolbar-actions">
+            <div className="mdst-banner__actions">
               <AdminButton
-                className="admin-primary"
+                variant="solid"
+                small
                 disabled={bulkLoading}
                 onPress={() => {
                   setPendingPublishValue(true);
@@ -333,7 +337,7 @@ export default function AdminPosts() {
                 Publish
               </AdminButton>
               <AdminButton
-                className="admin-secondary"
+                small
                 disabled={bulkLoading}
                 onPress={() => {
                   setPendingPublishValue(false);
@@ -353,25 +357,29 @@ export default function AdminPosts() {
             id: "select",
             className: "admin-table-select-column",
             name: (
-              <input
-                aria-label="Select all"
-                checked={allFilteredSelected}
-                className="admin-table-checkbox"
-                onChange={toggleSelectAll}
-                type="checkbox"
-              />
+              <label className="admin-table-check">
+                <input
+                  aria-label="Select all"
+                  checked={allFilteredSelected}
+                  className="mdst-input"
+                  onChange={toggleSelectAll}
+                  type="checkbox"
+                />
+              </label>
             ),
             width: "50px",
             render: (item) => {
               const isChecked = selected.has(item.id);
               return (
-              <input
-                aria-label={`Select ${item.title}`}
-                checked={isChecked}
-                className="admin-table-checkbox"
-                onChange={() => toggleSelect(item.id)}
-                type="checkbox"
-              />
+              <label className="admin-table-check">
+                <input
+                  aria-label={`Select ${item.title}`}
+                  checked={isChecked}
+                  className="mdst-input"
+                  onChange={() => toggleSelect(item.id)}
+                  type="checkbox"
+                />
+              </label>
             )},
           },
           {
@@ -401,20 +409,18 @@ export default function AdminPosts() {
             className: "admin-table-status-column",
             width: "126px",
             render: (item) => (
-              <span className={item.published ? "admin-status-badge is-published" : "admin-status-badge is-draft"}>
-                {item.published ? "Published" : "Draft"}
-              </span>
+              <StatusTag active={item.published}>{item.published ? "Published" : "Draft"}</StatusTag>
             ),
           },
           {
             id: "actions",
             name: "Action",
             mobileLabel: "Action",
-            width: "72px",
+            width: "96px",
             render: (item) => (
               <div className="admin-actions">
-                <AdminButton ariaLabel={`Delete ${item.title}`} className="admin-danger-button" onPress={() => setDeleteTargetId(item.id)}>
-                  🗑
+                <AdminButton ariaLabel={`Delete ${item.title}`} danger small onPress={() => setDeleteTargetId(item.id)}>
+                  Delete
                 </AdminButton>
               </div>
             ),
@@ -423,30 +429,20 @@ export default function AdminPosts() {
         />
       </div>
       {!loading && !error && posts.length === 0 ? (
-        <div className="admin-empty-state">
+        <div className="mdst-card admin-empty-state">
           <p>No posts match the current filters.</p>
-          <Link className="admin-primary" to="/posts/new">
+          <Link className={buttonClass("solid")} to="/posts/new">
             Create a Post
           </Link>
         </div>
       ) : null}
-      <div className="admin-pagination admin-pagination-bottom">
-        <span className="admin-pagination-label">
-          Page {page} / {Math.max(1, totalPages)} ({totalItems} items)
-        </span>
-        <div className="admin-toolbar-actions">
-          <AdminButton className="admin-secondary" disabled={loading || page <= 1} onPress={() => updateParams({ page: page - 1 })}>
-            Previous Page
-          </AdminButton>
-          <AdminButton
-            className="admin-secondary"
-            disabled={loading || page >= totalPages}
-            onPress={() => updateParams({ page: Math.min(totalPages, page + 1) })}
-          >
-            Next Page
-          </AdminButton>
-        </div>
-      </div>
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        loading={loading}
+        onPageChange={(next) => updateParams({ page: next })}
+      />
     </section>
   );
 }

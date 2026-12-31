@@ -91,13 +91,13 @@ function SettingsSection({
   children: ReactNode;
 }) {
   return (
-    <section className="admin-form admin-settings-section" id={id}>
-      <div className="admin-settings-section-head">
+    <section className="mdst-card admin-settings-section" id={id}>
+      <div className="mdst-card__header">
         <p className="admin-section-label">{eyebrow}</p>
         <h2>{title}</h2>
         <p className="admin-note">{note}</p>
       </div>
-      <div className="admin-settings-fields">{children}</div>
+      <div className="mdst-card__body admin-settings-fields">{children}</div>
     </section>
   );
 }
@@ -113,11 +113,11 @@ function SettingsSubsection({
 }) {
   return (
     <div className="admin-settings-subsection">
-      <div className="admin-settings-subsection-head">
+      <div>
         <h3>{title}</h3>
         <p className="admin-note">{note}</p>
       </div>
-      <div className="admin-settings-subgrid">{children}</div>
+      {children}
     </div>
   );
 }
@@ -133,11 +133,11 @@ function SettingRow({
 }) {
   return (
     <div className="admin-setting-row">
-      <div className="admin-setting-copy">
+      <div>
         <strong>{label}</strong>
         <p className="admin-note">{description}</p>
       </div>
-      <div className="admin-setting-control">{control}</div>
+      <div>{control}</div>
     </div>
   );
 }
@@ -360,47 +360,49 @@ export default function AdminSettings() {
         </div>
         <div className="admin-header-actions">
           {saving || dirty || lastSavedAt ? (
-            <span className="admin-inline-status">
+            <span className="mdst-tag" role="status">
               {saving ? "Saving…" : dirty ? "Unsaved" : `Saved ${lastSavedAt}`}
             </span>
           ) : null}
           <SaveButton onClick={save} saving={saving} />
         </div>
       </header>
-      <div className="admin-settings-nav" aria-label="Settings sections">
-        <a href="#settings-foundation">Foundation</a>
-        <a href="#settings-translation">Translation</a>
-        <a href="#settings-reader">Reader</a>
-        <a href="#settings-distribution">Distribution</a>
-        <a href="#settings-integrations">Integrations</a>
-      </div>
+      <nav className="admin-settings-nav" aria-label="Settings sections">
+        <a className="mdst-button mdst-button--sm" href="#settings-foundation">Foundation</a>
+        <a className="mdst-button mdst-button--sm" href="#settings-translation">Translation</a>
+        <a className="mdst-button mdst-button--sm" href="#settings-reader">Reader</a>
+        <a className="mdst-button mdst-button--sm" href="#settings-distribution">Distribution</a>
+        <a className="mdst-button mdst-button--sm" href="#settings-integrations">Integrations</a>
+      </nav>
       {dirty ? (
-        <div className="admin-unsaved-banner">
-          <div>
-            <p className="admin-section-label">Unsaved Changes</p>
-            <p className="admin-note">Settings have changed. Save when you are ready.</p>
+        <div className="mdst-banner mdst-warning">
+          <div className="mdst-banner__content">
+            <strong>Unsaved Changes</strong>
+            <p>Settings have changed. Save when you are ready.</p>
           </div>
-          <SaveButton onClick={save} saving={saving} />
+          <div className="mdst-banner__actions">
+            <SaveButton onClick={save} saving={saving} />
+          </div>
         </div>
       ) : null}
       <FormStatusMessage error={error} />
       <div className="admin-settings-overview" aria-label="Settings summary">
-        <article className="admin-settings-overview-item">
-          <span className="admin-summary-label">Theme</span>
+        <div>
+          <span className="admin-section-label">Theme</span>
           <strong>{settings.theme}</strong>
-        </article>
-        <article className="admin-settings-overview-item">
-          <span className="admin-summary-label">Translation</span>
+        </div>
+        <div>
+          <span className="admin-section-label">Translation</span>
           <strong>{settings.enable_post_translation ? "On" : "Off"}</strong>
-        </article>
-        <article className="admin-settings-overview-item">
-          <span className="admin-summary-label">Distribution</span>
+        </div>
+        <div>
+          <span className="admin-section-label">Distribution</span>
           <strong>{settings.enable_feed_xml || settings.enable_feed_json ? "Feeds live" : "Feeds off"}</strong>
-        </article>
-        <article className="admin-settings-overview-item">
-          <span className="admin-summary-label">OGP image</span>
+        </div>
+        <div>
+          <span className="admin-section-label">OGP image</span>
           <strong>{settings.enable_ogp_image_generation ? "On" : "Off"}</strong>
-        </article>
+        </div>
       </div>
       <div className="admin-settings-shell">
         <SettingsSection
@@ -442,7 +444,7 @@ export default function AdminSettings() {
             ]}
           />
           {themeCheckDone && themeLocked && (
-            <p className="admin-note admin-settings-inline-note">
+            <p className="admin-note admin-settings-wide">
               Theme selection is disabled because `/frontend/public` has custom assets.
             </p>
           )}
@@ -457,7 +459,7 @@ export default function AdminSettings() {
           <SettingRow
             label="Enable post translation"
             description="Generate translation jobs from source posts."
-            control={<AdminCheckboxField ariaLabel="Enable post translation" className="admin-check admin-setting-toggle" label="" checked={settings.enable_post_translation} onChange={(checked) => update("enable_post_translation", checked)} />}
+            control={<AdminCheckboxField ariaLabel="Enable post translation" toggle label="" checked={settings.enable_post_translation} onChange={(checked) => update("enable_post_translation", checked)} />}
           />
           <AdminTextField
             label="Translation source locale"
@@ -466,11 +468,10 @@ export default function AdminSettings() {
             placeholder="ja"
           />
           <AdminCheckboxGroupField
-            ariaLabel="Translation target locales"
             label="Translation target locales"
             values={parseLocales(settings.translation_locales)}
             onChange={(values) => update("translation_locales", values.join(", "))}
-            className="admin-settings-locales"
+            className="admin-settings-wide"
             options={translationLanguageOptions.map((locale) => ({
               value: locale,
               label: locale,
@@ -500,7 +501,7 @@ export default function AdminSettings() {
           />
           {settings.translation_provider === "chatgpt" && isAdmin ? <ChatGPTConnection onConnectionChange={refreshTranslationModels} /> : null}
           {settings.translation_provider === "chatgpt" && !isAdmin ? <p className="admin-note">Ask an administrator to connect ChatGPT for this site.</p> : null}
-          {translationModelsError ? <p className="admin-note admin-settings-inline-note">{translationModelsError}</p> : null}
+          {translationModelsError ? <p className="admin-note admin-settings-wide">{translationModelsError}</p> : null}
           <AdminTextField
             label="Translation requests/minute"
             type="number"
@@ -514,6 +515,7 @@ export default function AdminSettings() {
               <AdminTextField
                 label={`Gemini API Key ${hasGeminiApiKey ? "(saved)" : "(not set)"}`}
                 type="password"
+              autoComplete="off"
                 value={geminiApiKey}
                 onChange={(value) => {
                   setGeminiApiKey(value);
@@ -524,6 +526,7 @@ export default function AdminSettings() {
               <AdminTextField
                 label={`OpenCode Go API Key ${hasOpencodeGoApiKey ? "(saved)" : "(not set)"}`}
                 type="password"
+              autoComplete="off"
                 value={opencodeGoApiKey}
                 onChange={(value) => {
                   setOpencodeGoApiKey(value);
@@ -534,6 +537,7 @@ export default function AdminSettings() {
               <AdminTextField
                 label={`OpenCode Zen API Key ${hasOpencodeZenApiKey ? "(saved)" : "(not set)"}`}
                 type="password"
+              autoComplete="off"
                 value={opencodeZenApiKey}
                 onChange={(value) => {
                   setOpencodeZenApiKey(value);
@@ -551,7 +555,7 @@ export default function AdminSettings() {
           title="Reader Experience"
           note="Tune archive density, excerpts, code presentation, and content scaffolding."
         >
-          <div className="admin-settings-fields admin-settings-fields-single">
+          <div className="admin-settings-wide admin-stack">
             <SettingsSubsection title="Archive" note="Controls that shape archive listings and discovery surfaces.">
               <SettingRow
                 label="Home page size"
@@ -566,12 +570,12 @@ export default function AdminSettings() {
               <SettingRow
                 label="Show archive tags"
                 description="Display tag groupings on archive pages."
-                control={<AdminCheckboxField ariaLabel="Show archive tags" className="admin-check admin-setting-toggle" label="" checked={settings.show_archive_tags} onChange={(checked) => update("show_archive_tags", checked)} />}
+                control={<AdminCheckboxField ariaLabel="Show archive tags" toggle label="" checked={settings.show_archive_tags} onChange={(checked) => update("show_archive_tags", checked)} />}
               />
               <SettingRow
                 label="Show archive search"
                 description="Expose search controls inside archive listings."
-                control={<AdminCheckboxField ariaLabel="Show archive search" className="admin-check admin-setting-toggle" label="" checked={settings.show_archive_search} onChange={(checked) => update("show_archive_search", checked)} />}
+                control={<AdminCheckboxField ariaLabel="Show archive search" toggle label="" checked={settings.show_archive_search} onChange={(checked) => update("show_archive_search", checked)} />}
               />
             </SettingsSubsection>
             <SettingsSubsection title="Post page" note="Elements that appear while reading an individual post.">
@@ -583,31 +587,31 @@ export default function AdminSettings() {
               <SettingRow
                 label="Show table of contents"
                 description="Display a heading index for longer posts."
-                control={<AdminCheckboxField ariaLabel="Show table of contents" className="admin-check admin-setting-toggle" label="" checked={settings.show_toc} onChange={(checked) => update("show_toc", checked)} />}
+                control={<AdminCheckboxField ariaLabel="Show table of contents" toggle label="" checked={settings.show_toc} onChange={(checked) => update("show_toc", checked)} />}
               />
               <SettingRow
                 label="Show tags"
                 description="Display tags on post pages."
-                control={<AdminCheckboxField ariaLabel="Show tags" className="admin-check admin-setting-toggle" label="" checked={settings.show_tags} onChange={(checked) => update("show_tags", checked)} />}
+                control={<AdminCheckboxField ariaLabel="Show tags" toggle label="" checked={settings.show_tags} onChange={(checked) => update("show_tags", checked)} />}
               />
               <SettingRow
                 label="Show related posts"
                 description="Suggest additional reading at the end of a post."
-                control={<AdminCheckboxField ariaLabel="Show related posts" className="admin-check admin-setting-toggle" label="" checked={settings.show_related_posts} onChange={(checked) => update("show_related_posts", checked)} />}
+                control={<AdminCheckboxField ariaLabel="Show related posts" toggle label="" checked={settings.show_related_posts} onChange={(checked) => update("show_related_posts", checked)} />}
               />
             </SettingsSubsection>
             <SettingsSubsection title="Discovery" note="Taxonomy and navigation aids that help readers browse further.">
               <SettingRow
                 label="Show categories"
                 description="Expose category labels and navigation paths."
-                control={<AdminCheckboxField ariaLabel="Show categories" className="admin-check admin-setting-toggle" label="" checked={settings.show_categories} onChange={(checked) => update("show_categories", checked)} />}
+                control={<AdminCheckboxField ariaLabel="Show categories" toggle label="" checked={settings.show_categories} onChange={(checked) => update("show_categories", checked)} />}
               />
             </SettingsSubsection>
             <SettingsSubsection title="Code display" note="Syntax highlighting and formatting for technical writing.">
               <SettingRow
                 label="Enable code highlight"
                 description="Apply syntax coloring to fenced code blocks."
-                control={<AdminCheckboxField ariaLabel="Enable code highlight" className="admin-check admin-setting-toggle" label="" checked={settings.enable_code_highlight} onChange={(checked) => update("enable_code_highlight", checked)} />}
+                control={<AdminCheckboxField ariaLabel="Enable code highlight" toggle label="" checked={settings.enable_code_highlight} onChange={(checked) => update("enable_code_highlight", checked)} />}
               />
               <SettingRow
                 label="Highlight theme"
@@ -652,17 +656,17 @@ export default function AdminSettings() {
           <SettingRow
             label="Enable RSS/Atom feed"
             description="Expose the XML feed for subscribers and aggregators."
-            control={<AdminCheckboxField ariaLabel="Enable RSS/Atom feed" className="admin-check admin-setting-toggle" label="" checked={settings.enable_feed_xml} onChange={(checked) => update("enable_feed_xml", checked)} />}
+            control={<AdminCheckboxField ariaLabel="Enable RSS/Atom feed" toggle label="" checked={settings.enable_feed_xml} onChange={(checked) => update("enable_feed_xml", checked)} />}
           />
           <SettingRow
             label="Enable JSON feed"
             description="Expose the JSON Feed endpoint."
-            control={<AdminCheckboxField ariaLabel="Enable JSON feed" className="admin-check admin-setting-toggle" label="" checked={settings.enable_feed_json} onChange={(checked) => update("enable_feed_json", checked)} />}
+            control={<AdminCheckboxField ariaLabel="Enable JSON feed" toggle label="" checked={settings.enable_feed_json} onChange={(checked) => update("enable_feed_json", checked)} />}
           />
           <SettingRow
             label="Enable OGP image generation"
             description="Generate a share image for post pages even when the post body has no images."
-            control={<AdminCheckboxField ariaLabel="Enable OGP image generation" className="admin-check admin-setting-toggle" label="" checked={settings.enable_ogp_image_generation} onChange={(checked) => update("enable_ogp_image_generation", checked)} />}
+            control={<AdminCheckboxField ariaLabel="Enable OGP image generation" toggle label="" checked={settings.enable_ogp_image_generation} onChange={(checked) => update("enable_ogp_image_generation", checked)} />}
           />
         </SettingsSection>
 
@@ -675,20 +679,20 @@ export default function AdminSettings() {
           <SettingRow
             label="Enable analytics"
             description="Allow analytics scripts on the public site."
-            control={<AdminCheckboxField ariaLabel="Enable analytics" className="admin-check admin-setting-toggle" label="" checked={settings.enable_analytics} onChange={(checked) => update("enable_analytics", checked)} />}
+            control={<AdminCheckboxField ariaLabel="Enable analytics" toggle label="" checked={settings.enable_analytics} onChange={(checked) => update("enable_analytics", checked)} />}
           />
           <AdminTextField label="Analytics URL" value={settings.analytics_url} onChange={(value) => update("analytics_url", value)} />
           <AdminTextField label="Analytics site id" value={settings.analytics_site_id} onChange={(value) => update("analytics_site_id", value)} />
           <SettingRow
             label="Enable ads"
             description="Load ad scripts and ad placements."
-            control={<AdminCheckboxField ariaLabel="Enable ads" className="admin-check admin-setting-toggle" label="" checked={settings.enable_ads} onChange={(checked) => update("enable_ads", checked)} />}
+            control={<AdminCheckboxField ariaLabel="Enable ads" toggle label="" checked={settings.enable_ads} onChange={(checked) => update("enable_ads", checked)} />}
           />
           <AdminTextField label="Ads client" value={settings.ads_client} onChange={(value) => update("ads_client", value)} />
           <SettingRow
             label="Enable comments"
             description="Render embedded comment threads on posts."
-            control={<AdminCheckboxField ariaLabel="Enable comments" className="admin-check admin-setting-toggle" label="" checked={settings.enable_comments} onChange={(checked) => update("enable_comments", checked)} />}
+            control={<AdminCheckboxField ariaLabel="Enable comments" toggle label="" checked={settings.enable_comments} onChange={(checked) => update("enable_comments", checked)} />}
           />
           <AdminTextAreaField
             label="Comment script tag (utterances/giscus)"

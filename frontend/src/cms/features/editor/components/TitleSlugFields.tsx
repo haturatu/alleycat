@@ -42,51 +42,39 @@ export default function TitleSlugFields({
     <>
       <AdminTextField
         inputRef={titleInputRef}
-        inputClassName={editorial ? "admin-title-input" : "admin-input"}
-        label={editorial ? "" : "Title"}
-        ariaLabel="Title"
+        inputClassName={editorial ? "admin-title-input" : undefined}
+        label="Title"
         value={title}
         onChange={onTitleChange}
         placeholder={editorial ? "Untitled" : undefined}
+        error={titleError}
       />
-      {titleError && <p className="admin-error-inline">{titleError}</p>}
-      <div className={`admin-field ${editorial ? "admin-slug-field" : ""}`}>
-        <div className="admin-field-head">
-          <span>Slug</span>
-        </div>
-        <div className={`admin-inline ${editorial ? "admin-slug-inline" : ""}`}>
-          <AdminTextField
-            ariaLabel="Slug"
-            label=""
-            inputRef={slugInputRef}
-            inputClassName={editorial ? "admin-slug-input" : "admin-input"}
-            value={slug}
-            onChange={onSlugChange}
-            className="admin-field"
-          />
+      <div className="admin-slug-row">
+        <AdminTextField
+          label="Slug"
+          inputRef={slugInputRef}
+          value={slug}
+          onChange={onSlugChange}
+          spellCheck={false}
+          error={slugError}
+        />
+        <div className="admin-actions">
           {onToggleSlugMode ? (
-            <AdminButton type="button" className="admin-secondary admin-slug-action" onPress={onToggleSlugMode}>
+            <AdminButton onPress={onToggleSlugMode}>
               {slugEditedManually ? "Auto" : "Manual"}
             </AdminButton>
           ) : null}
-          <AdminButton type="button" className="admin-secondary admin-slug-action" disabled={autoDisabled} onPress={onAutoSlug}>
+          <AdminButton disabled={autoDisabled} onPress={onAutoSlug}>
             Generate
           </AdminButton>
           {aiGenerateAvailable && onAISlugGenerate ? (
-            <AdminButton
-              type="button"
-              className="admin-secondary admin-slug-action"
-              disabled={aiGenerateDisabled}
-              onPress={onAISlugGenerate}
-            >
+            <AdminButton disabled={aiGenerateDisabled} onPress={onAISlugGenerate}>
               AI Generate
             </AdminButton>
           ) : null}
         </div>
       </div>
-      {slugError ? (
-        <p className="admin-error-inline">{slugError}</p>
-      ) : (
+      {slugError ? null : (
         <p className="admin-note">
           {slugEditedManually ? "Manual mode is on." : "Slug follows title automatically."}
         </p>

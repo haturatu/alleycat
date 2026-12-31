@@ -1,33 +1,43 @@
-import type { CSSProperties, Key, ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLInputAutoCompleteAttribute,
+  type KeyboardEventHandler,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   Button,
-  Checkbox,
-  CheckboxGroup,
   ComboBox,
-  Dialog,
-  FileTrigger,
   Input,
   Label,
   ListBox,
   ListBoxItem,
-  Modal,
-  ModalOverlay,
   Popover,
-  Radio,
-  RadioGroup,
-  Select,
-  SelectValue,
   Tab,
   TabList,
   TabPanel,
   Tabs,
-  Text,
-  TextArea,
-  TextField,
 } from "react-aria-components";
+
+// modest-ui (mdst-ui) is CSS only. Native elements carry its classes directly;
+// react-aria supplies behaviour only where HTML has no equivalent (combo box, tabs).
+
+type ButtonVariant = "default" | "solid" | "borderless";
+
+const cx = (...names: Array<string | false | null | undefined>) => names.filter(Boolean).join(" ");
+
+export const buttonClass = (variant: ButtonVariant = "default", ...extra: Array<string | false | undefined>) =>
+  cx("mdst-button", variant !== "default" && `mdst-button--${variant}`, ...extra);
 
 type AdminButtonProps = {
   children: ReactNode;
+  variant?: ButtonVariant;
+  danger?: boolean;
+  small?: boolean;
   className?: string;
   disabled?: boolean;
   onPress?: () => void;
@@ -39,6 +49,9 @@ type AdminButtonProps = {
 
 export function AdminButton({
   children,
+  variant,
+  danger,
+  small,
   className,
   disabled,
   onPress,
@@ -48,18 +61,26 @@ export function AdminButton({
   style,
 }: AdminButtonProps) {
   return (
-    <Button
+    <button
       aria-label={ariaLabel}
       aria-pressed={ariaPressed}
-      className={className}
-      isDisabled={disabled}
-      onPress={onPress}
+      className={buttonClass(variant, danger && "mdst-danger", small && "mdst-button--sm", className)}
+      disabled={disabled}
+      onClick={onPress ? () => onPress() : undefined}
       style={style}
       type={type}
     >
       {children}
-    </Button>
+    </button>
   );
+}
+
+function FieldError({ id, children }: { id: string; children?: ReactNode }) {
+  return children ? (
+    <small aria-live="polite" className="admin-field-error" id={id}>
+      {children}
+    </small>
+  ) : null;
 }
 
 type AdminTextFieldProps = {
@@ -69,18 +90,18 @@ type AdminTextFieldProps = {
   className?: string;
   inputClassName?: string;
   type?: "text" | "email" | "password" | "search" | "url" | "datetime-local" | "number";
+  name?: string;
+  autoComplete?: HTMLInputAutoCompleteAttribute;
+  spellCheck?: boolean;
   placeholder?: string;
   disabled?: boolean;
   required?: boolean;
   min?: number;
   max?: number;
   step?: number;
-  enterKeyHint?: "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
-  onBlur?: () => void;
-  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
-  onFocus?: React.FocusEventHandler<HTMLInputElement>;
+  error?: string;
   ariaLabel?: string;
-  inputRef?: React.RefObject<HTMLInputElement | null>;
+  inputRef?: RefObject<HTMLInputElement | null>;
 };
 
 export function AdminTextField({
@@ -88,46 +109,66 @@ export function AdminTextField({
   value,
   onChange,
   className,
-  inputClassName = "admin-input",
+  inputClassName,
   type = "text",
+  name,
+  autoComplete,
+  spellCheck,
   placeholder,
   disabled,
   required,
   min,
   max,
   step,
-  enterKeyHint,
-  onBlur,
-  onKeyDown,
-  onFocus,
+  error,
   ariaLabel,
   inputRef,
 }: AdminTextFieldProps) {
-  return (
-    <TextField
+  const id = useId();
+  const errorId = `${id}-error`;
+  const [revealed, setRevealed] = useState(false);
+  const input = (
+    <input
+      aria-describedby={error ? errorId : undefined}
+      aria-invalid={error ? true : undefined}
       aria-label={ariaLabel}
-      className={className}
-      isDisabled={disabled}
-      isRequired={required}
-      type={type}
-    >
-      {label === "" ? null : <Label>{label}</Label>}
-      <Input
-        aria-label={ariaLabel}
-        className={inputClassName}
-        ref={inputRef}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        min={min}
-        max={max}
-        step={step}
-        enterKeyHint={enterKeyHint}
-        onBlur={onBlur}
-        onKeyDown={onKeyDown}
-        onFocus={onFocus}
-      />
-    </TextField>
+      autoComplete={autoComplete}
+      className={cx("mdst-input", inputClassName)}
+      disabled={disabled}
+      id={id}
+      max={max}
+      min={min}
+      name={name}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      ref={inputRef}
+      required={required}
+      spellCheck={spellCheck}
+      step={step}
+      type={type === "password" && revealed ? "text" : type}
+      value={value}
+    />
+  );
+
+  return (
+    <div className={cx("admin-field", className)}>
+      {label === "" ? null : <label htmlFor={id}>{label}</label>}
+      {type === "password" ? (
+        <div className="mdst-password-input">
+          {input}
+          <input
+            aria-label={`Show ${typeof label === "string" && label ? label : "password"}`}
+            checked={revealed}
+            disabled={disabled}
+            onChange={(event) => setRevealed(event.target.checked)}
+            type="checkbox"
+          />
+        </div>
+      ) : (
+        input
+      )}
+      <FieldError id={errorId}>{error}</FieldError>
+    </div>
   );
 }
 
@@ -156,19 +197,29 @@ export function AdminTextAreaField({
   placeholder,
   disabled,
 }: AdminTextAreaFieldProps) {
+  const id = useId();
+  const descriptionId = `${id}-description`;
   return (
-    <TextField className={className} isDisabled={disabled} name={name}>
-      <Label>{label}</Label>
-      {description && <Text className="admin-note" slot="description">{description}</Text>}
-      <TextArea
-        spellCheck={spellCheck}
-        className="admin-input"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        rows={rows}
+    <div className={cx("admin-field", className)}>
+      <label htmlFor={id}>{label}</label>
+      {description ? (
+        <small className="mdst-muted" id={descriptionId}>
+          {description}
+        </small>
+      ) : null}
+      <textarea
+        aria-describedby={description ? descriptionId : undefined}
+        className="mdst-input"
+        disabled={disabled}
+        id={id}
+        name={name}
+        onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
+        rows={rows}
+        spellCheck={spellCheck}
+        value={value}
       />
-    </TextField>
+    </div>
   );
 }
 
@@ -179,121 +230,34 @@ type AdminCheckboxFieldProps = {
   className?: string;
   disabled?: boolean;
   ariaLabel?: string;
-  slot?: string;
+  /** Draw and announce the checkbox as an on/off switch. */
+  toggle?: boolean;
 };
 
 export function AdminCheckboxField({
   label,
   checked,
   onChange,
-  className = "admin-check admin-check-right",
+  className,
   disabled,
   ariaLabel,
-  slot,
+  toggle,
 }: AdminCheckboxFieldProps) {
-  void slot;
   return (
-    <label className={className}>
-      {label === "" ? null : <span>{label}</span>}
+    <label className={cx("admin-check", className)}>
       <input
         aria-label={ariaLabel}
         checked={checked}
-        className="admin-boolean-checkbox"
+        className="mdst-input"
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
+        role={toggle ? "switch" : undefined}
         type="checkbox"
       />
-      <span className="admin-checkbox-box" aria-hidden="true">
-        ✓
-      </span>
+      {label === "" ? null : <span>{label}</span>}
     </label>
   );
 }
-
-type AdminCheckboxGroupFieldProps = {
-  label: ReactNode;
-  values: string[];
-  options: ChoiceOption[];
-  onChange: (values: string[]) => void;
-  ariaLabel?: string;
-  className?: string;
-};
-
-export function AdminCheckboxGroupField({
-  label,
-  values,
-  options,
-  onChange,
-  ariaLabel,
-  className = "admin-field",
-}: AdminCheckboxGroupFieldProps) {
-  return (
-    <CheckboxGroup
-      aria-label={ariaLabel}
-      className={className}
-      value={values}
-      onChange={(next) => onChange([...next])}
-    >
-      <Label>{label}</Label>
-      <div className="admin-choice-group">
-        {options.map((option) => (
-          <Checkbox
-            key={option.value}
-            className="admin-choice-pill"
-            isDisabled={option.disabled}
-            value={option.value}
-          >
-            {({ isSelected }) => <span className={isSelected ? "is-selected" : undefined}>{option.label}</span>}
-          </Checkbox>
-        ))}
-      </div>
-    </CheckboxGroup>
-  );
-}
-
-type AdminRadioGroupFieldProps = {
-  label: ReactNode;
-  value: string;
-  options: ChoiceOption[];
-  onChange: (value: string) => void;
-  ariaLabel?: string;
-};
-
-export function AdminRadioGroupField({
-  label,
-  value,
-  options,
-  onChange,
-  ariaLabel,
-}: AdminRadioGroupFieldProps) {
-  return (
-    <RadioGroup aria-label={ariaLabel} className="admin-field" value={value} onChange={onChange}>
-      <Label>{label}</Label>
-      <div className="admin-choice-group">
-        {options.map((option) => (
-          <Radio
-            key={option.value}
-            className="admin-choice-pill"
-            isDisabled={option.disabled}
-            value={option.value}
-          >
-            {({ isSelected }) => <span className={isSelected ? "is-selected" : undefined}>{option.label}</span>}
-          </Radio>
-        ))}
-      </div>
-    </RadioGroup>
-  );
-}
-
-type SelectOption = {
-  value: string | number;
-  label: ReactNode;
-};
-
-type ComboBoxOption = {
-  value: string;
-  label: ReactNode;
-};
 
 type ChoiceOption = {
   value: string;
@@ -301,14 +265,38 @@ type ChoiceOption = {
   disabled?: boolean;
 };
 
-type AdminTableColumn<T> = {
-  id: string;
-  name: ReactNode;
-  mobileLabel?: string;
-  width?: string;
+type AdminCheckboxGroupFieldProps = {
+  label: ReactNode;
+  values: string[];
+  options: ChoiceOption[];
+  onChange: (values: string[]) => void;
   className?: string;
-  render: (item: T) => ReactNode;
-  isRowHeader?: boolean;
+};
+
+export function AdminCheckboxGroupField({ label, values, options, onChange, className }: AdminCheckboxGroupFieldProps) {
+  return (
+    <fieldset className={cx("mdst-fieldset", className)}>
+      <legend className="mdst-legend">{label}</legend>
+      <div className="admin-choice-group">
+        {options.map((option) => (
+          <AdminCheckboxField
+            checked={values.includes(option.value)}
+            disabled={option.disabled}
+            key={option.value}
+            label={option.label}
+            onChange={(checked) =>
+              onChange(checked ? [...values, option.value] : values.filter((value) => value !== option.value))
+            }
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+type SelectOption = {
+  value: string | number;
+  label: string;
 };
 
 type AdminSelectFieldProps = {
@@ -332,46 +320,50 @@ export function AdminSelectField({
   placeholder,
   ariaLabel,
 }: AdminSelectFieldProps) {
+  const id = useId();
+  const current = String(value);
+  // A native select silently shows its first option for an unknown value.
+  const unmatched = !options.some((option) => String(option.value) === current);
   return (
-    <Select
-      aria-label={ariaLabel}
-      className={className}
-      selectedKey={String(value)}
-      onSelectionChange={(key: Key | null) => onChange(key == null ? "" : String(key))}
-      isDisabled={disabled}
-    >
-      {label === "" ? null : <Label>{label}</Label>}
-      <Button aria-label={ariaLabel} className="admin-input admin-select-trigger">
-        <SelectValue>{({ selectedText }) => selectedText || placeholder || ""}</SelectValue>
-        <span aria-hidden="true">▾</span>
-      </Button>
-      <Popover className="admin-select-popover">
-        <ListBox className="admin-select-list">
-          {options.map((option) => (
-            <ListBoxItem className="admin-select-option" id={String(option.value)} key={String(option.value)}>
-              {option.label}
-            </ListBoxItem>
-          ))}
-        </ListBox>
-      </Popover>
-    </Select>
+    <div className={cx("admin-field", className)}>
+      {label === "" ? null : <label htmlFor={id}>{label}</label>}
+      <select
+        aria-label={ariaLabel}
+        className="mdst-dropdown"
+        disabled={disabled}
+        id={id}
+        onChange={(event) => onChange(event.target.value)}
+        value={current}
+      >
+        {unmatched ? (
+          <option disabled hidden value={current}>
+            {current || placeholder || ""}
+          </option>
+        ) : null}
+        {options.map((option) => (
+          <option key={String(option.value)} value={String(option.value)}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
 type AdminComboBoxFieldProps = {
-  label: ReactNode;
+  label: string;
   value: string;
   onInputChange: (value: string) => void;
-  options: ComboBoxOption[];
+  options: Array<{ value: string; label: string }>;
   className?: string;
   placeholder?: string;
   disabled?: boolean;
   onSelectionChange?: (value: string) => void;
   onBlur?: () => void;
-  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
   enterKeyHint?: "enter" | "done" | "go" | "next" | "previous" | "search" | "send";
-  ariaLabel?: string;
-  inputRef?: React.RefObject<HTMLInputElement | null>;
+  error?: string;
+  inputRef?: RefObject<HTMLInputElement | null>;
 };
 
 export function AdminComboBoxField({
@@ -386,15 +378,16 @@ export function AdminComboBoxField({
   onBlur,
   onKeyDown,
   enterKeyHint,
-  ariaLabel,
+  error,
   inputRef,
 }: AdminComboBoxFieldProps) {
+  const errorId = `${useId()}-error`;
   return (
     <ComboBox
-      aria-label={ariaLabel}
-      className={className}
+      className={cx("admin-field", className)}
       inputValue={value}
       isDisabled={disabled}
+      isInvalid={Boolean(error)}
       menuTrigger="input"
       onInputChange={onInputChange}
       onSelectionChange={(key) => onSelectionChange?.(key == null ? "" : String(key))}
@@ -402,22 +395,23 @@ export function AdminComboBoxField({
       <Label>{label}</Label>
       <div className="admin-combobox-row">
         <Input
-          aria-label={ariaLabel}
-          className="admin-input"
-          ref={inputRef}
+          aria-describedby={error ? errorId : undefined}
+          className="mdst-input"
           enterKeyHint={enterKeyHint}
           onBlur={onBlur}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
+          ref={inputRef}
         />
-        <Button className="admin-input admin-select-trigger" aria-label={`${String(label)} options`}>
+        <Button aria-label={`${label} options`} className={buttonClass()}>
           <span aria-hidden="true">▾</span>
         </Button>
       </div>
-      <Popover className="admin-select-popover">
-        <ListBox className="admin-select-list">
+      <FieldError id={errorId}>{error}</FieldError>
+      <Popover className="mdst-popover admin-combobox-popover">
+        <ListBox className="admin-combobox-list">
           {options.map((item) => (
-            <ListBoxItem className="admin-select-option" id={item.value} key={item.value} textValue={String(item.label)}>
+            <ListBoxItem className="admin-combobox-option" id={item.value} key={item.value} textValue={item.label}>
               {item.label}
             </ListBoxItem>
           ))}
@@ -427,40 +421,38 @@ export function AdminComboBoxField({
   );
 }
 
-type AdminFileTriggerFieldProps = {
+type AdminFileFieldProps = {
   label: ReactNode;
-  buttonLabel: string;
-  description?: ReactNode;
-  acceptedFileTypes?: string[];
-  allowsMultiple?: boolean;
-  onSelect: (files: File[] | null) => void;
+  accept?: string;
+  multiple?: boolean;
+  files: File[];
+  onSelect: (files: File[]) => void;
   disabled?: boolean;
 };
 
-export function AdminFileTriggerField({
-  label,
-  buttonLabel,
-  description,
-  acceptedFileTypes,
-  allowsMultiple,
-  onSelect,
-  disabled,
-}: AdminFileTriggerFieldProps) {
+export function AdminFileField({ label, accept, multiple, files, onSelect, disabled }: AdminFileFieldProps) {
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // File inputs are uncontrolled: clear the shown name when the form is reset.
+  useEffect(() => {
+    if (files.length === 0 && inputRef.current) inputRef.current.value = "";
+  }, [files]);
+
   return (
     <div className="admin-field">
-      <span>{label}</span>
-      <div className="admin-inline admin-file-row">
-        <FileTrigger
-          acceptedFileTypes={acceptedFileTypes}
-          allowsMultiple={allowsMultiple}
-          onSelect={(files) => onSelect(files ? Array.from(files) : null)}
-        >
-          <AdminButton className="admin-primary" disabled={disabled}>
-            {buttonLabel}
-          </AdminButton>
-        </FileTrigger>
-        {description ? <p className="admin-note">{description}</p> : null}
-      </div>
+      <label htmlFor={id}>{label}</label>
+      <input
+        accept={accept}
+        className="mdst-input"
+        disabled={disabled}
+        id={id}
+        multiple={multiple}
+        onChange={(event) => onSelect(Array.from(event.target.files ?? []))}
+        ref={inputRef}
+        type="file"
+      />
+      {files.length > 1 ? <small className="mdst-muted">{files.map((file) => file.name).join(", ")}</small> : null}
     </div>
   );
 }
@@ -469,33 +461,56 @@ type AdminDialogProps = {
   open: boolean;
   onClose: () => void;
   title: string;
+  description?: ReactNode;
   children: ReactNode;
-  overlayClassName?: string;
-  shellClassName?: string;
+  footer?: ReactNode;
+  variant?: "dialog" | "drawer";
 };
 
 export function AdminDialog({
   open,
   onClose,
   title,
+  description,
   children,
-  overlayClassName,
-  shellClassName,
+  footer,
+  variant = "dialog",
 }: AdminDialogProps) {
-  if (!open) return null;
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const block = `mdst-${variant}`;
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
 
   return (
-    <ModalOverlay
-      className={overlayClassName ? `admin-modal-backdrop ${overlayClassName}` : "admin-modal-backdrop"}
-      isOpen={open}
-      onOpenChange={(isOpen) => !isOpen && onClose()}
+    <dialog
+      aria-labelledby={titleId}
+      className={cx(block, variant === "drawer" && "mdst-drawer--start mdst-drawer--sm")}
+      // The dialog has no padding, so only backdrop clicks target the element itself.
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+      // Also fires after Escape, when the parent still believes the dialog is open.
+      onClose={() => open && onClose()}
+      ref={ref}
     >
-      <Modal className={shellClassName ? `admin-modal-shell ${shellClassName}` : "admin-modal-shell is-open"} isDismissable>
-        <Dialog className="admin-modal" aria-label={title}>
-          {children}
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
+      <div className={`${block}__header`}>
+        <div>
+          <h2 className="mdst-dialog__title admin-dialog-title" id={titleId}>
+            {title}
+          </h2>
+          {description ? <p className="admin-note">{description}</p> : null}
+        </div>
+        <button aria-label="Close" className={`${block}__close`} onClick={onClose} type="button">
+          ✕
+        </button>
+      </div>
+      <div className={`${block}__body`}>{children}</div>
+      {footer ? <div className={`${block}__footer`}>{footer}</div> : null}
+    </dialog>
   );
 }
 
@@ -505,6 +520,7 @@ type AdminConfirmDialogProps = {
   message: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
+  danger?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   confirmDisabled?: boolean;
@@ -516,29 +532,26 @@ export function AdminConfirmDialog({
   message,
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
+  danger,
   onConfirm,
   onCancel,
   confirmDisabled,
 }: AdminConfirmDialogProps) {
   return (
-    <AdminDialog open={open} onClose={onCancel} title={title}>
-      <>
-        <div className="admin-modal-head">
-          <h2>{title}</h2>
-          <AdminButton className="admin-modal-close" onPress={onCancel}>
-            {cancelLabel}
+    <AdminDialog
+      footer={
+        <>
+          <AdminButton onPress={onCancel}>{cancelLabel}</AdminButton>
+          <AdminButton danger={danger} disabled={confirmDisabled} onPress={onConfirm} variant="solid">
+            {confirmLabel}
           </AdminButton>
-        </div>
-        <div className="admin-modal-body">
-          <p className="admin-note">{message}</p>
-          <div className="admin-toolbar-actions">
-            <AdminButton onPress={onCancel}>{cancelLabel}</AdminButton>
-            <AdminButton className="admin-primary" disabled={confirmDisabled} onPress={onConfirm}>
-              {confirmLabel}
-            </AdminButton>
-          </div>
-        </div>
-      </>
+        </>
+      }
+      onClose={onCancel}
+      open={open}
+      title={title}
+    >
+      <p>{message}</p>
     </AdminDialog>
   );
 }
@@ -550,30 +563,29 @@ type AdminTabsProps<T extends string> = {
   tabs: Array<{ id: T; label: ReactNode; panel: ReactNode }>;
 };
 
-export function AdminTabs<T extends string>({
-  selectedKey,
-  onSelectionChange,
-  label,
-  tabs,
-}: AdminTabsProps<T>) {
+export function AdminTabs<T extends string>({ selectedKey, onSelectionChange, label, tabs }: AdminTabsProps<T>) {
   const activeTab = tabs.find((tab) => tab.id === selectedKey) ?? tabs[0];
 
   return (
     <Tabs
-      aria-label={label}
-      className="admin-tabs"
-      selectedKey={selectedKey}
+      className="mdst-tabs"
       onSelectionChange={(key) => onSelectionChange(String(key) as T)}
+      selectedKey={selectedKey}
     >
-      <TabList className="admin-markdown-tabs">
+      <TabList aria-label={label} className="mdst-tabs__list">
         {tabs.map((tab) => (
-          <Tab className="admin-tab-trigger" id={tab.id} key={tab.id}>
+          <Tab
+            className="mdst-tabs__tab"
+            data-state={tab.id === activeTab?.id ? "active" : "inactive"}
+            id={tab.id}
+            key={tab.id}
+          >
             {tab.label}
           </Tab>
         ))}
       </TabList>
       {activeTab ? (
-        <TabPanel className="admin-tab-panel" id={activeTab.id} key={activeTab.id}>
+        <TabPanel className="mdst-tabs__panel" data-state="active" id={activeTab.id} key={activeTab.id}>
           {activeTab.panel}
         </TabPanel>
       ) : null}
@@ -581,25 +593,31 @@ export function AdminTabs<T extends string>({
   );
 }
 
+type AdminTableColumn<T> = {
+  id: string;
+  name: ReactNode;
+  mobileLabel?: string;
+  width?: string;
+  className?: string;
+  render: (item: T) => ReactNode;
+  isRowHeader?: boolean;
+};
+
 type AdminTableProps<T extends { id: string }> = {
   ariaLabel: string;
   columns: AdminTableColumn<T>[];
   items: T[];
 };
 
-export function AdminTable<T extends { id: string }>({
-  ariaLabel,
-  columns,
-  items,
-}: AdminTableProps<T>) {
+export function AdminTable<T extends { id: string }>({ ariaLabel, columns, items }: AdminTableProps<T>) {
   return (
-    <div className="admin-table-wrap">
-      <table aria-label={ariaLabel} className="admin-table">
+    <div className="mdst-table-wrap">
+      <table aria-label={ariaLabel} className="mdst-table mdst-table--stack admin-table">
         <thead>
           <tr>
             {columns.map((column) => (
               <th
-                className={column.className ? `admin-table-column ${column.className}` : "admin-table-column"}
+                className={column.className}
                 key={column.id}
                 scope="col"
                 style={column.width ? { width: column.width } : undefined}
@@ -612,28 +630,50 @@ export function AdminTable<T extends { id: string }>({
         <tbody>
           {items.map((item) => (
             <tr key={item.id}>
-              {columns.map((column) => {
-                const className = column.className ? `admin-table-cell ${column.className}` : "admin-table-cell";
-                if (column.isRowHeader) {
-                  return (
-                    <th className={className} key={column.id} scope="row">
-                      {column.render(item)}
-                    </th>
-                  );
-                }
-                return (
-                  <td className={className} key={column.id}>
+              {columns.map((column) =>
+                column.isRowHeader ? (
+                  <th className={column.className} key={column.id} scope="row">
+                    {column.render(item)}
+                  </th>
+                ) : (
+                  <td className={column.className} key={column.id}>
                     {column.mobileLabel ? (
                       <span className="admin-table-mobile-label">{column.mobileLabel}</span>
                     ) : null}
                     {column.render(item)}
                   </td>
-                );
-              })}
+                )
+              )}
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+type AdminPaginationProps = {
+  page: number;
+  totalPages: number;
+  totalItems: number;
+  loading: boolean;
+  onPageChange: (page: number) => void;
+};
+
+export function AdminPagination({ page, totalPages, totalItems, loading, onPageChange }: AdminPaginationProps) {
+  return (
+    <nav aria-label="Pagination" className="admin-pagination">
+      <span className="mdst-muted">
+        Page {page} / {Math.max(1, totalPages)} ({totalItems} items)
+      </span>
+      <div className="admin-actions">
+        <AdminButton disabled={loading || page <= 1} onPress={() => onPageChange(page - 1)}>
+          Previous Page
+        </AdminButton>
+        <AdminButton disabled={loading || page >= totalPages} onPress={() => onPageChange(Math.min(totalPages, page + 1))}>
+          Next Page
+        </AdminButton>
+      </div>
+    </nav>
   );
 }

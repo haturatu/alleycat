@@ -1,11 +1,3 @@
-type LoadingSpinnerProps = {
-  label?: string;
-  className?: string;
-};
-
-export default function LoadingSpinner({
-  label = "Loading",
-  className = "admin-spinner",
-}: LoadingSpinnerProps) {
-  return <span aria-hidden="true" className={className} title={label} />;
+export default function LoadingSpinner() {
+  return <span aria-hidden="true" className="mdst-spinner mdst-spinner--sm" />;
 }

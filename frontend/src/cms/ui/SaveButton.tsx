@@ -17,16 +17,10 @@ export default function SaveButton({
   savingLabel = "Saving…",
 }: SaveButtonProps) {
   return (
-    <AdminButton className="admin-primary" onPress={onClick} disabled={saving || disabled}>
-      <span className="admin-button-label">
-        <span>{idleLabel}</span>
-        {saving ? (
-          <span className="admin-button-progress" aria-live="polite">
-            <LoadingSpinner label={savingLabel} />
-            <span>{savingLabel}</span>
-          </span>
-        ) : null}
-      </span>
+    <AdminButton variant="solid" onPress={onClick} disabled={saving || disabled}>
+      {saving ? <LoadingSpinner /> : null}
+      {idleLabel}
+      <span aria-live="polite" className="mdst-sr-only">{saving ? savingLabel : ""}</span>
     </AdminButton>
   );
 }

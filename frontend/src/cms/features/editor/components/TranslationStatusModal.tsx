@@ -1,4 +1,5 @@
 import type { TranslationJobRecord } from "@cms/lib/pb";
+import FormStatusMessage from "@cms/ui/FormStatusMessage";
 import { AdminButton, AdminDialog } from "@cms/ui/AriaControls";
 
 type TranslationStatusModalProps = {
@@ -29,50 +30,43 @@ export default function TranslationStatusModal({
   const done = job?.status === "completed" || job?.status === "failed";
 
   return (
-    <AdminDialog open={open} onClose={onClose} title="Translation status">
-      <>
-        <div className="admin-modal-head">
+    <AdminDialog
+      open={open}
+      onClose={onClose}
+      title="Translation status"
+      description="Source content is already saved. Translation continues in the background."
+      footer={<AdminButton onPress={onClose}>Close Status</AdminButton>}
+    >
+      <div className="admin-stack">
+        <div className="admin-status-grid">
           <div>
-            <h2 id="translation-status-title">Translation status</h2>
-            <p className="admin-note">
-              Source content is already saved. Translation continues in the background.
-            </p>
+            <span className="admin-section-label">Status</span>
+            <strong>{loading && !job ? "Loading…" : statusLabel(job?.status)}</strong>
           </div>
-          <AdminButton type="button" className="admin-modal-close" onPress={onClose}>
-            Close Status
-          </AdminButton>
-        </div>
-        <div className="admin-modal-body">
-          <div className="admin-status-grid">
-            <div>
-              <span className="admin-status-label">Status</span>
-              <strong>{loading && !job ? "Loading…" : statusLabel(job?.status)}</strong>
-            </div>
-            <div>
-              <span className="admin-status-label">Completed</span>
-              <strong>{completed}</strong>
-            </div>
-            <div>
-              <span className="admin-status-label">Pending</span>
-              <strong>{pending}</strong>
-            </div>
-            <div>
-              <span className="admin-status-label">Failed</span>
-              <strong>{failed}</strong>
-            </div>
+          <div>
+            <span className="admin-section-label">Completed</span>
+            <strong>{completed}</strong>
           </div>
-          {job?.last_error ? <p className="admin-error">{job.last_error}</p> : null}
-          {done ? (
-            <p className="admin-success">
-              {job?.status === "completed"
-                ? "All translation tasks finished."
-                : "Translation finished with at least one failure."}
-            </p>
-          ) : (
-            <p className="admin-note">You can close this modal and keep editing while translation runs.</p>
-          )}
+          <div>
+            <span className="admin-section-label">Pending</span>
+            <strong>{pending}</strong>
+          </div>
+          <div>
+            <span className="admin-section-label">Failed</span>
+            <strong>{failed}</strong>
+          </div>
         </div>
-      </>
+        <FormStatusMessage error={job?.last_error} />
+        {done ? (
+          <p role="status">
+            {job?.status === "completed"
+              ? "All translation tasks finished."
+              : "Translation finished with at least one failure."}
+          </p>
+        ) : (
+          <p className="admin-note">You can close this modal and keep editing while translation runs.</p>
+        )}
+      </div>
     </AdminDialog>
   );
 }

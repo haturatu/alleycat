@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { pb, PageRecord } from "@cms/lib/pb";
-import { AdminButton, AdminConfirmDialog, AdminSelectField, AdminTable, AdminTextField } from "@cms/ui/AriaControls";
+import { AdminButton, AdminConfirmDialog, AdminPagination, AdminSelectField, AdminTable, AdminTextField, buttonClass } from "@cms/ui/AriaControls";
 import FormStatusMessage from "@cms/ui/FormStatusMessage";
+import StatusTag from "@cms/ui/StatusTag";
 import useAdminPageTitle from "@cms/useAdminPageTitle";
 
 export default function AdminPages() {
@@ -92,7 +93,7 @@ export default function AdminPages() {
           <p className="admin-eyebrow">Pages</p>
           <h1>Pages</h1>
         </div>
-        <Link className="admin-primary" to="/pages/new">
+        <Link className={buttonClass("solid")} to="/pages/new">
           New Page
         </Link>
       </header>
@@ -101,6 +102,7 @@ export default function AdminPages() {
         open={deleteTargetId !== null}
         title="Delete page"
         message="This page will be removed immediately. Delete it?"
+        danger
         confirmLabel={deleteLoading ? "Deleting…" : "Delete Page"}
         confirmDisabled={deleteLoading}
         onCancel={() => setDeleteTargetId(null)}
@@ -111,10 +113,10 @@ export default function AdminPages() {
         }}
       />
       <div className="admin-stack">
-        <section className="admin-toolbar admin-toolbar-section admin-filter-bar">
-          <div className="admin-toolbar-heading">
+        <section className="admin-filter-bar">
+          <div className="admin-filter-heading">
             <p className="admin-section-label">Search and filter</p>
-            <p className="admin-toolbar-note">
+            <p className="admin-note">
               {query.trim()
                 ? `Filtering pages by "${query.trim()}".`
                 : "Search titles, URLs, and slugs to narrow the current structure."}
@@ -122,10 +124,10 @@ export default function AdminPages() {
           </div>
           <AdminTextField
             ariaLabel="Search pages"
-            className="admin-input"
             label="Search"
             value={query}
             type="search"
+            autoComplete="off"
             placeholder="Search title, URL, or slug…"
             onChange={(value) => {
               updateParams({ q: value || null, page: null });
@@ -133,7 +135,6 @@ export default function AdminPages() {
           />
           <AdminSelectField
             ariaLabel="Rows per page"
-            className="admin-field"
             label="Rows per page"
             value={perPage}
             onChange={(value) => {
@@ -147,29 +148,19 @@ export default function AdminPages() {
           />
         </section>
       </div>
-      <div className="admin-pagination admin-pagination-top">
-        <span className="admin-pagination-label">
-          Page {page} / {Math.max(1, totalPages)} ({totalItems} items)
-        </span>
-        <div className="admin-toolbar-actions">
-          <AdminButton className="admin-secondary" disabled={loading || page <= 1} onPress={() => updateParams({ page: page - 1 })}>
-            Previous Page
-          </AdminButton>
-          <AdminButton
-            className="admin-secondary"
-            disabled={loading || page >= totalPages}
-            onPress={() => updateParams({ page: Math.min(totalPages, page + 1) })}
-          >
-            Next Page
-          </AdminButton>
-        </div>
-      </div>
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        loading={loading}
+        onPageChange={(next) => updateParams({ page: next })}
+      />
       {loading ? <p className="admin-note">Loading pages…</p> : null}
       <div className="admin-list-shell">
-        <div className="admin-table-utility admin-list-strip is-passive">
-          <div className="admin-table-utility-copy">
+        <div className="admin-list-summary">
+          <div>
             <p className="admin-section-label">Structure</p>
-            <p className="admin-table-selection">{pages.filter((item) => item.menuVisible).length} menu entries visible</p>
+            <p>{pages.filter((item) => item.menuVisible).length} menu entries visible</p>
             <p className="admin-note">
               {query.trim() ? `Filtered by "${query.trim()}".` : `${totalItems} total pages in the current structure.`}
             </p>
@@ -201,9 +192,7 @@ export default function AdminPages() {
             className: "admin-table-status-column",
             width: "120px",
             render: (item) => (
-              <span className={item.menuVisible ? "admin-status-badge is-published" : "admin-status-badge is-draft"}>
-                {item.menuVisible ? "Visible" : "Hidden"}
-              </span>
+              <StatusTag active={item.menuVisible}>{item.menuVisible ? "Visible" : "Hidden"}</StatusTag>
             ),
           },
           {
@@ -213,20 +202,18 @@ export default function AdminPages() {
             className: "admin-table-status-column",
             width: "126px",
             render: (item) => (
-              <span className={item.published ? "admin-status-badge is-published" : "admin-status-badge is-draft"}>
-                {item.published ? "Published" : "Draft"}
-              </span>
+              <StatusTag active={item.published}>{item.published ? "Published" : "Draft"}</StatusTag>
             ),
           },
           {
             id: "actions",
             name: "Action",
             mobileLabel: "Action",
-            width: "72px",
+            width: "96px",
             render: (item) => (
               <div className="admin-actions">
-                <AdminButton ariaLabel={`Delete ${item.title}`} className="admin-danger-button" onPress={() => setDeleteTargetId(item.id)}>
-                  🗑
+                <AdminButton ariaLabel={`Delete ${item.title}`} danger small onPress={() => setDeleteTargetId(item.id)}>
+                  Delete
                 </AdminButton>
               </div>
             ),
@@ -235,30 +222,20 @@ export default function AdminPages() {
         />
       </div>
       {!loading && !error && pages.length === 0 ? (
-        <div className="admin-empty-state">
+        <div className="mdst-card admin-empty-state">
           <p>No pages match the current filters.</p>
-          <Link className="admin-primary" to="/pages/new">
+          <Link className={buttonClass("solid")} to="/pages/new">
             Create a Page
           </Link>
         </div>
       ) : null}
-      <div className="admin-pagination admin-pagination-bottom">
-        <span className="admin-pagination-label">
-          Page {page} / {Math.max(1, totalPages)} ({totalItems} items)
-        </span>
-        <div className="admin-toolbar-actions">
-          <AdminButton className="admin-secondary" disabled={loading || page <= 1} onPress={() => updateParams({ page: page - 1 })}>
-            Previous Page
-          </AdminButton>
-          <AdminButton
-            className="admin-secondary"
-            disabled={loading || page >= totalPages}
-            onPress={() => updateParams({ page: Math.min(totalPages, page + 1) })}
-          >
-            Next Page
-          </AdminButton>
-        </div>
-      </div>
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        loading={loading}
+        onPageChange={(next) => updateParams({ page: next })}
+      />
     </section>
   );
 }

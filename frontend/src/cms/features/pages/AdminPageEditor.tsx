@@ -257,7 +257,7 @@ export default function AdminPageEditor() {
         </div>
         <div className="admin-header-actions">
           {saving || isDirty || saveMessage ? (
-            <span className="admin-inline-status">
+            <span className="mdst-tag" role="status">
               {saving ? "Saving…" : isDirty ? "Unsaved" : lastSavedAt ? `Saved ${lastSavedAt}` : "Saved"}
             </span>
           ) : null}
@@ -267,7 +267,7 @@ export default function AdminPageEditor() {
       <FormStatusMessage error={error} success={saveMessage} />
       <div className="admin-editor-shell">
         <div className="admin-editor-main">
-          <div className="admin-form-section admin-editor-canvas">
+          <div className="admin-editor-canvas">
             <p className="admin-section-label">Page content</p>
             <TitleSlugFields
               editorial
@@ -297,8 +297,8 @@ export default function AdminPageEditor() {
                 setFieldError("url", validateURL(previewURL));
               }}
               placeholder="/ab/"
+              error={fieldErrors.url}
             />
-            {fieldErrors.url && <p className="admin-error-inline">{fieldErrors.url}</p>}
             <ContentEditorField
               body={body}
               markdownBody={markdownBody}
@@ -319,48 +319,56 @@ export default function AdminPageEditor() {
                 markDirty();
               }}
               onMarkdownViewModeChange={setMarkdownViewMode}
+              error={fieldErrors.body}
             />
-            {fieldErrors.body && <p className="admin-error-inline">{fieldErrors.body}</p>}
           </div>
         </div>
         <aside className="admin-editor-rail">
-          <div className="admin-form admin-form-section admin-rail-panel">
-            <p className="admin-section-label">Navigation</p>
-            <AdminCheckboxField
-              label="Show in menu"
-              checked={menuVisible}
-              onChange={(checked) => {
-                setMenuVisible(checked);
-                markDirty();
-              }}
-            />
-            <AdminTextField
-              label="Menu order"
-              type="number"
-              value={String(menuOrder)}
-              onChange={(value) => {
-                setMenuOrder(Number(value));
-                markDirty();
-              }}
-            />
-            <AdminTextField
-              label="Menu title"
-              value={menuTitle}
-              onChange={(value) => {
-                setMenuTitle(value);
-                markDirty();
-              }}
-            />
-          </div>
-          <div className="admin-form admin-form-section admin-rail-panel">
-            <p className="admin-section-label">Publishing</p>
-            <PublishFields
-              publishedAt={publishedAt}
-              published={published}
-              onPublishedAtChange={onPublishedAtChange}
-              onPublishedChange={onPublishedChange}
-            />
-          </div>
+          <section className="mdst-card">
+            <div className="mdst-card__header">
+              <h2 className="admin-card-title">Navigation</h2>
+            </div>
+            <div className="mdst-card__body admin-stack">
+              <AdminCheckboxField
+                label="Show in menu"
+                checked={menuVisible}
+                onChange={(checked) => {
+                  setMenuVisible(checked);
+                  markDirty();
+                }}
+              />
+              <AdminTextField
+                label="Menu order"
+                type="number"
+                value={String(menuOrder)}
+                onChange={(value) => {
+                  setMenuOrder(Number(value));
+                  markDirty();
+                }}
+              />
+              <AdminTextField
+                label="Menu title"
+                value={menuTitle}
+                onChange={(value) => {
+                  setMenuTitle(value);
+                  markDirty();
+                }}
+              />
+            </div>
+          </section>
+          <section className="mdst-card">
+            <div className="mdst-card__header">
+              <h2 className="admin-card-title">Publishing</h2>
+            </div>
+            <div className="mdst-card__body admin-stack">
+              <PublishFields
+                publishedAt={publishedAt}
+                published={published}
+                onPublishedAtChange={onPublishedAtChange}
+                onPublishedChange={onPublishedChange}
+              />
+            </div>
+          </section>
         </aside>
       </div>
     </section>

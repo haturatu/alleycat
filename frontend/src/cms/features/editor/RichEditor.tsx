@@ -238,9 +238,10 @@ export default function RichEditor({
 
   return (
     <div className="editor">
-      <div aria-label="Rich text formatting" className="editor-toolbar" role="toolbar">
-        <div className="editor-toolbar-group">
+      <div aria-label="Rich text formatting" className="mdst-toolbar editor-toolbar" role="toolbar">
+        <div className="mdst-toolbar__group mdst-toolbar__group--attached">
           <AdminButton
+            small
             ariaLabel="Toggle bold"
             ariaPressed={editor.isActive("bold")}
             onPress={() => editor.chain().focus().toggleBold().run()}
@@ -249,6 +250,7 @@ export default function RichEditor({
             B
           </AdminButton>
           <AdminButton
+            small
             ariaLabel="Toggle italic"
             ariaPressed={editor.isActive("italic")}
             onPress={() => editor.chain().focus().toggleItalic().run()}
@@ -257,6 +259,7 @@ export default function RichEditor({
             I
           </AdminButton>
           <AdminButton
+            small
             ariaLabel="Toggle heading level 2"
             ariaPressed={editor.isActive("heading", { level: 2 })}
             onPress={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
@@ -265,6 +268,7 @@ export default function RichEditor({
             H2
           </AdminButton>
           <AdminButton
+            small
             ariaLabel="Toggle bullet list"
             ariaPressed={editor.isActive("bulletList")}
             onPress={() => editor.chain().focus().toggleBulletList().run()}
@@ -273,8 +277,9 @@ export default function RichEditor({
             •
           </AdminButton>
         </div>
-        <div className="editor-toolbar-group">
+        <div className="mdst-toolbar__group mdst-toolbar__group--attached">
           <AdminButton
+            small
             ariaLabel="Toggle inline code"
             ariaPressed={editor.isActive("code")}
             onPress={() => editor.chain().focus().toggleCode().run()}
@@ -283,6 +288,7 @@ export default function RichEditor({
             {"</>"}
           </AdminButton>
           <AdminButton
+            small
             ariaLabel="Toggle code block"
             ariaPressed={editor.isActive("codeBlock")}
             onPress={() => editor.chain().focus().toggleCodeBlock().run()}
@@ -291,11 +297,12 @@ export default function RichEditor({
             {"{ }"}
           </AdminButton>
         </div>
-        <div className="editor-toolbar-group">
-          <AdminButton ariaLabel="Set link" ariaPressed={editor.isActive("link")} onPress={setLink} type="button">
+        <div className="mdst-toolbar__group mdst-toolbar__group--attached">
+          <AdminButton small ariaLabel="Set link" ariaPressed={editor.isActive("link")} onPress={setLink} type="button">
             Link
           </AdminButton>
           <AdminButton
+            small
             ariaLabel="Remove link"
             onPress={() => {
               if (editor.isActive("image")) {
