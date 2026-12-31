@@ -81,6 +81,7 @@ flowchart LR
 ```
 
 - `frontend/src/cms` contains the admin CMS, including editor UI, settings, and admin-specific styles.
+- The admin UI uses [modest-ui](https://github.com/thisismodest/modest-ui) (npm package `mdst-ui`) for components and theming tokens. `frontend/src/cms/styles` only adds layout.
 - `frontend/src/cms/lib` and `frontend/src/cms/utils` contain PocketBase access and reusable helpers for the admin app.
 - `backend/site/*.go` serves the public app, while `/admin` is served separately on the admin port.
 - `backend/app.go` starts PocketBase, and `backend/site/*.go` provides feed, sitemap, robots, and public-site data shaping.
