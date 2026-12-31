@@ -52,11 +52,28 @@
   display: none;
 }
 
-/* .mdst-table--stack stacks td cells; row headers need the same treatment. */
-@media (width <= 480px) {
-  .admin-table tbody th {
+/* Replaces .mdst-table--stack, whose fixed 480px breakpoint misses wider phones. */
+@media (width <= 640px) {
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tbody,
+  .admin-table tbody :is(tr, th, td) {
     display: block;
     width: 100%;
+  }
+
+  .admin-table tbody tr {
+    padding-block: var(--mdst-space-md);
+    border-bottom: var(--mdst-border-width) solid var(--mdst-color-subtle);
+  }
+
+  .admin-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .admin-table tbody :is(th, td) {
     padding: 0;
     border-bottom: none;
   }

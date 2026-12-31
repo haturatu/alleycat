@@ -612,7 +612,7 @@ type AdminTableProps<T extends { id: string }> = {
 export function AdminTable<T extends { id: string }>({ ariaLabel, columns, items }: AdminTableProps<T>) {
   return (
     <div className="mdst-table-wrap">
-      <table aria-label={ariaLabel} className="mdst-table mdst-table--stack admin-table">
+      <table aria-label={ariaLabel} className="mdst-table admin-table">
         <thead>
           <tr>
             {columns.map((column) => (
